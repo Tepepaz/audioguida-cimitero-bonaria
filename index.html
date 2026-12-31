@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audioguida — Cimitero Monumentale di Bonaria, Cagliari</title>
+<meta name="description" content="Visita autoguidata e audioguida gratuita in 12 tappe con GPS per il Cimitero Monumentale di Bonaria a Cagliari.">
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #ffffff; --ink: #23201c; --muted: #665e55;
+    --accent: #7a4b2a; --accent-light: #efe6dc; --border: #e3dbd0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+  header { background: #2c2621; color: #f6f3ee; padding: 2rem 1.25rem 1.5rem; text-align: center; }
+  header h1 { margin: 0 0 .4rem; font-size: 1.65rem; font-weight: 600; }
+  header p { margin: 0 auto; max-width: 700px; color: #d5cdc2; font-family: system-ui, sans-serif; font-size: .95rem; }
+  .toolbar { position: sticky; top: 0; z-index: 10; background: #fffdf9; border-bottom: 1px solid var(--border); padding: .75rem 1rem; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: .88rem; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .toolbar select { font-size: .88rem; padding: .35rem .55rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  .status { font-weight: 600; color: var(--accent); }
+  main { max-width: 820px; margin: 1.5rem auto 4rem; padding: 0 1rem; display: grid; gap: 1.25rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem 1.4rem; box-shadow: 0 2px 10px rgba(0,0,0,.03); transition: border-color .2s, box-shadow .2s; }
+  .card.active { border-color: var(--accent); box-shadow: 0 4px 18px rgba(122,75,42,.16); }
+  .badge { display: inline-block; background: var(--accent-light); color: var(--accent); font-family: system-ui, sans-serif; font-weight: 700; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .4rem; }
+  .card h2 { margin: .1rem 0 .35rem; font-size: 1.3rem; line-height: 1.3; }
+  .meta { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); }
+  .way { margin-top: .85rem; padding: .65rem .85rem; background: #faf7f2; border-left: 3px solid var(--accent); border-radius: 6px; font-family: system-ui, sans-serif; font-size: .88rem; color: #3d362f; }
+  .player-row { margin: 1rem 0 .65rem; }
+  .player-row audio { width: 100%; height: 42px; }
+  .controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; font-family: system-ui, sans-serif; }
+  .btn { cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--ink); padding: .45rem .85rem; border-radius: 8px; font-size: .85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: .3rem; }
+  .btn-play { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-play:hover { opacity: .92; }
+  .btn-sec:hover, .btn-map:hover { background: var(--accent-light); }
+  details.transcript summary { cursor: pointer; font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 600; color: var(--muted); user-select: none; margin-top: .25rem; }
+  .script p { margin: .7rem 0; font-size: 1.02rem; }
+  footer { text-align: center; padding: 2rem 1rem; font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎧 Audioguida — Cimitero Monumentale di Bonaria</h1>
+  <p>Percorso autoguidato ad anello in 12 tappe (~1,1 km · 95–110 min) a Cagliari · Tracce MP3 neurali e navigazione GPS</p>
+</header>
+<div class="toolbar">
+  <button class="btn btn-play" onclick="playSequential()">▶ Ascolta in sequenza</button>
+  <button class="btn btn-sec" onclick="stopAll()">⏹ Stop</button>
+  <label>Velocità:
+    <select id="speed" onchange="setSpeed(this.value)">
+      <option value="0.9">0.9x (lenta)</option>
+      <option value="1.0" selected>1.0x (naturale)</option>
+      <option value="1.1">1.1x</option>
+      <option value="1.25">1.25x</option>
+    </select>
+  </label>
+  <span class="status" id="status">Pronto all'ascolto</span>
+</div>
+<main>
+  
+    <article class="card" id="stop-0">
+      <span class="badge">Tappa 0</span>
+      <h2>Introduzione: Alle porte della città dei silenzi</h2>
+      <div class="meta">Ingresso principale di Piazza Cimitero / Viale Cimitero (Apri in Maps) · ⏱ ~2 minuti · Tono: evocativo, posato, introduttivo</div>
+      
+      <div class="player-row">
+        <audio id="audio-0" controls preload="metadata" src="audio/traccia_00.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_00.mp3" download="Bonaria_Tappa_00.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.21080,9.12315" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Benvenuti al Cimitero Monumentale di Bonaria, uno dei luoghi più intensi, luminosi e sorprendenti di Cagliari. Prima ancora di varcare il cancello, fermatevi un istante ad ascoltare il contrasto intorno a voi: alle vostre spalle corre il traffico di Viale Bonaria; davanti a voi si arrampica sulla pietra calcarea bianca un giardino di cipressi, palme, marmi e memorie che custodisce più di due millenni di storia.</p><p>Proprio dove ora poggiano i vostri piedi, fino ai primi decenni del Novecento, sorgeva una chiesetta romanico-pisana del XII secolo: Santa Maria de Portu Gruttis, nota ai cagliaritani come San Bardilio. Quel nome medievale — <em>Portu Gruttis</em>, &quot;il porto delle grotte&quot; — era un indizio prezioso: questo colle era traforato da centinaia di camere funerarie puniche, romane e paleocristiane. Quando nel 1816 una terribile epidemia colpì una Cagliari di appena dodicimila abitanti, uccidendo quasi seicento persone in quattro mesi, l&#x27;antica usanza di seppellire i morti nelle chiese cittadine divenne insostenibile.</p><p>Sull&#x27;onda dell&#x27;editto napoleonico di Saint-Cloud, le autorità decisero di costruire un camposanto moderno fuori dalle mura. Il progetto del nucleo originario fu affidato al capitano del Genio Militare Luigi Damiano: una pianta regolare divisa in quattro grandi quadrati. Il 28 dicembre 1828 l&#x27;arcivescovo Nicolò Navoni benedisse il recinto; quattro giorni dopo, il 1° gennaio 1829, vi fu sepolto il primo defunto, il commerciante Lorenzo Basciu.</p><p>Da allora il cimitero non smise di crescere, scalando il colle fino al 1968, quando fu chiuso alle nuove concessioni ordinarie, per poi diventare ufficialmente Cimitero Monumentale nel 2011. Oggi compiremo un anello di poco più di un chilometro: partiremo dal Vecchio Camposanto ottocentesco, incontreremo i capolavori di Giuseppe Sartorio e Francesco Ciusa, scenderemo indietro nel tempo fino al quarto secolo dopo Cristo, saliremo i celebri Gradoni di Gaetano Cima fino al panorama sulla città, e rientreremo dall&#x27;Orto delle Palme passando per le tombe di grandi cagliaritani — antichi e contemporanei. Mettetevi comodi, rallentate il passo e varcate la soglia: il viaggio comincia.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-1">
+      <span class="badge">Tappa 1</span>
+      <h2>Efisino Devoto e la Cappella Pernis: l&#x27;universo di Giuseppe Sartorio</h2>
+      <div class="meta">Muro di cinta occidentale del Vecchio Camposanto, subito a destra e a sinistra lungo la cortina d&#x27;ingresso · ⏱ ~2 minuti e 45 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Entrati dal cancello principale, costeggiate il muro occidentale del Vecchio Camposanto: a una quindicina di metri troverete la Cappella della famiglia Devoto e, poco più a nord (circa 40 metri), la scenografica Cappella Pernis.</div>
+      <div class="player-row">
+        <audio id="audio-1" controls preload="metadata" src="audio/traccia_01.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_01.mp3" download="Bonaria_Tappa_01.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210794,9.123309" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Pochi passi oltre l&#x27;ingresso e siamo già faccia a faccia con il vero protagonista artistico di Bonaria: Giuseppe Sartorio, scultore piemontese nato in Valsesia nel 1854, che i giornali dell&#x27;epoca ribattezzarono &quot;il Michelangelo dei morti&quot;. Arrivò in Sardegna nel 1885 per inaugurare il monumento a Quintino Sella a Iglesias e rimase folgorato dall&#x27;isola — e l&#x27;isola da lui. Aprì bottega a Cagliari, in via Sassari, e per quasi trent&#x27;anni tradusse in marmo i sogni, l&#x27;orgoglio e i dolori della borghesia sarda.</p><p>Affacciatevi ora alla Cappella Devoto. Accanto alla grande statua di Giovanni Devoto scolpita dal genovese Giovanni Battista Villa, il vostro sguardo sarà calamitato da una figura minuscola e disarmante: il piccolo Efisino Devoto, scolpito da Sartorio nel 1887. Efisino aveva vissuto appena trentatré mesi. Sartorio lo ritrae nei suoi vestiti della festa, seduto su una sedia come se si fosse appena addormentato dopo aver giocato: la testolina abbandonata sul petto, le gambine incrociate, un braccino penzoloni, e stretto nella mano il suo cavallino di legno. È la traduzione in marmo di una fotografia post-mortem, usanza diffusa nell&#x27;Ottocento, ma resa così viva da spezzare il cuore. Abbassate gli occhi sul basamento e leggete le sei parole incise dai genitori, Gerolamo e Agostina: <em>&quot;Cattivo! Perché non ti risvegli?!&quot;</em>. Un rimprovero pieno d&#x27;amore che trasforma il dolore privato di una famiglia del 1887 in un sentimento universale.</p><p>Se proseguite di pochi metri lungo la stessa parete verso nord, incontrerete la prima grande opera cagliaritana di Sartorio, firmata nel 1886: la Cappella Pernis. Qui lo scultore rompe ogni schema classico e costruisce una grotta artificiale in trachite scura, simbolo del ritorno alla terra, illuminata al centro dal bianco purissimo di una fanciulla inginocchiata in preghiera. Il committente ha una storia da romanzo d&#x27;avventura: Josias Pernis, nato in Svizzera nei Grigioni nel 1797, nel 1816 fece naufragio davanti alle coste di Santa Caterina di Pittinuri mentre navigava da Genova a Londra. Aveva diciannove anni, decise di non ripartire più, sposò una giovane vedova cagliaritana che si occupava di forniture navali e costruì un impero commerciale tra sale, vino e navi proprie, fino a diventare presidente della Camera di Commercio.</p><p>Prima di lasciare questa tappa, portate con voi un ultimo enigma su Giuseppe Sartorio: nella notte tra il 19 e il 20 settembre 1922, a sessantasette anni, s&#x27;imbarcò da Olbia sul piroscafo <em>Tocra</em> diretto a Civitavecchia. All&#x27;arrivo in porto non c&#x27;era più. Disgrazia, rapina o suicidio? Il suo corpo non fu mai ritrovato. Per una straordinaria ironia del destino, l&#x27;artista che ha regalato a centinaia di persone la tomba più memorabile della loro storia è rimasto per sempre senza sepoltura.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-2">
+      <span class="badge">Tappa 2</span>
+      <h2>Elisabetta Cappai Arnoux: la pietra più antica del cimitero (1834)</h2>
+      <div class="meta">Lato settentrionale del quarto quadrato, Vecchio Camposanto (Apri in Maps) · ⏱ ~2 minuti</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla Cappella Devoto/Pernis addentratevi verso est nei viali geometrici del Vecchio Camposanto (circa 45–50 metri) fino al margine nord del quarto quadrato.</div>
+      <div class="player-row">
+        <audio id="audio-2" controls preload="metadata" src="audio/traccia_02.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_02.mp3" download="Bonaria_Tappa_02.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210758,9.123671" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Lasciamo per un momento la teatralità romantica del tardo Ottocento e facciamo un salto indietro di mezzo secolo, alle origini sobrie e neoclassiche di questo camposanto. Davanti a voi c&#x27;è una semplice lapide trapezoidale in marmo: è il monumento funebre più antico oggi conservato nel Cimitero di Bonaria.</p><p>Quando il cimitero aprì il 1° gennaio 1829, la prima tomba — quella di Lorenzo Basciu — ebbe probabilmente solo una croce di legno, presto dissolta dal tempo. La prima lapide in pietra di cui abbiamo notizia, annotata dal canonico Giovanni Spano, apparteneva a una bambina di nove anni, Caterina Lostia di Santa Sofia, morta nel 1830, ma quel marmo è andato perduto. Così il primato della memoria spetta a questa stele del 1834, dedicata a Elisabetta Cappai Arnoux dai suoi dodici figli.</p><p>Osservate la compostezza tutta ottocentesca dell&#x27;epitaffio, che loda le virtù domestiche esercitate <em>&quot;nel silenzio, con modestia e singolare costanza&quot;</em>. E se aguzzate lo sguardo sulla data di nascita, scoprirete un piccolo, delizioso errore umano rimasto scolpito per sempre: lo scalpellino incise <em>&quot;nata in Cagliari nel 1870, morta il 18 novembre 1834&quot;</em> — invertendo le cifre del 1780!</p><p>Ma non fermatevi al fronte: fate il giro e guardate il retro della stele. È un piccolo manuale illustrato di simbologia funeraria tra mondo classico e fede cristiana. Vi sono scolpiti un vaso lacrimatoio e due fiaccole capovolte, a indicare la fiamma della vita che si spegne, sotto il versetto del Libro di Giobbe: <em>Breves dies hominis sunt</em>, &quot;brevi sono i giorni dell&#x27;uomo&quot;. Più in basso, accanto alle parole dell&#x27;Apocalisse — <em>&quot;Beati coloro che muoiono nel Signore&quot;</em> — compare un serpente che si morde la coda: l&#x27;antico <em>uroboro</em>, simbolo di eternità e di rinascita ciclica. In meno di un metro di marmo, la Cagliari del 1834 aveva già fuso insieme Bibbia, filosofia antica e affetto filiale.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-3">
+      <span class="badge">Tappa 3</span>
+      <h2>La Cappella Nurchis: Amina e Jenny, due sorelle nell&#x27;Ottocento sardo</h2>
+      <div class="meta">Margine meridionale del Vecchio Camposanto (Apri in Maps) · ⏱ ~2 minuti e 30 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla lapide Cappai Arnoux scendete verso sud attraverso i quadrati del Vecchio Camposanto per circa 35 metri, fino alla fila di cappelle gentilizie lungo il lato meridionale.</div>
+      <div class="player-row">
+        <audio id="audio-3" controls preload="metadata" src="audio/traccia_03.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_03.mp3" download="Bonaria_Tappa_03.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210471,9.123799" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Fermatevi davanti alla Cappella Nurchis: dentro questo spazio ristretto convivono le storie di due sorelle, Amina e Jenny, scomparse entrambe giovanissime a due anni di distanza l&#x27;una dall&#x27;altra. Messe l&#x27;una accanto all&#x27;altra, le loro tombe raccontano le due facce — la conquista e la fragilità — della condizione femminile nella Sardegna di fine Ottocento.</p><p>Guardate prima il monumento ad Amina Nurchis Nonnis, scolpito da Ambrogio Celi, uno scultore di Massa Carrara molto attivo a Cagliari: un angelo piangente sotto la croce, forse non memorabile per tecnica — un critico dell&#x27;epoca lo stroncò con sarcasmo — ma fondamentale per ciò che sta scritto sotto. Amina morì a diciassette anni nel febbraio del 1884. L&#x27;epigrafe proclama con orgoglio che <em>&quot;a quindici anni, compagna ed emula dell&#x27;amata sorella, meritò la licenza ginnasiale, primo esempio in Sardegna di quanto possano negli studi mente e cuore di donna&quot;</em>. Pensate a cosa significava nel 1882 varcare la porta di un ginnasio maschile: Amina e sua sorella aprirono letteralmente la strada dell&#x27;istruzione superiore a tutte le donne dell&#x27;isola.</p><p>Ora spostate lo sguardo sul ritratto a figura intera di Jenny Nurchis, morta ventunenne nel 1886 e scolpita da Giuseppe Sartorio tra il 1888 e il 1890. L&#x27;attesa in città per questa statua fu tale che per due anni restò esposto in cappella il modello in gesso prima che arrivasse il marmo definitivo. Guardate la posa drammatica di Jenny: inginocchiata accanto a una grande croce, tende le mani giunte al cielo in un gesto di supplica. Ai suoi piedi, sparsi alla rinfusa sulla pietra, giacciono il violino e gli spartiti che amava suonare.</p><p>Leggete l&#x27;amaro epitaffio voluto dalla madre, Giuseppina Nonnis: <em>&quot;Buona e confidente, Jenny, spenta anzi tempo da crudeli disinganni, ti sia refrigerio nella tomba sconsolata l&#x27;affetto immenso ed inestinguibile di chi non può mentire: la madre&quot;</em>. Dietro quel grido materno c&#x27;è una delusione amorosa, una promessa tradita che in un&#x27;epoca in cui il matrimonio rappresentava l&#x27;orizzonte sociale obbligato di una giovane donna poté spezzare un&#x27;esistenza sensibile. Due sorelle, due lapidi: una celebra la forza pionieristica dell&#x27;intelletto femminile, l&#x27;altra denuncia la crudeltà delle convenzioni del proprio tempo.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-4">
+      <span class="badge">Tappa 4</span>
+      <h2>Le &quot;Arcate di Lusso&quot;: Giuseppe Todde e Ottone Bacaredda</h2>
+      <div class="meta">Varco tra Vecchio Camposanto e Campo San Bardilio, lungo le Arcate di lusso · ⏱ ~2 minuti e 30 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla Cappella Nurchis uscite nel varco che mette in comunicazione il Vecchio Camposanto con il Campo San Bardilio; sulla testata ovest del grande colombario bicromo (le Arcate di lusso) incontrate il monumento Todde, poi percorrete il portico verso est per circa 60 metri fino alla lapide di Ottone Bacaredda.</div>
+      <div class="player-row">
+        <audio id="audio-4" controls preload="metadata" src="audio/traccia_04.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_04.mp3" download="Bonaria_Tappa_04.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210453,9.123389" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Eccoci nel punto di cerniera tra il nucleo originario del cimitero e il Campo San Bardilio, delimitato a nord da questo elegante colombario neoromanico a fasce bicrome chiamato sin dall&#x27;Ottocento le <em>Arcate di lusso</em>.</p><p>Proprio sulla testata occidentale vi attende uno dei virtuosismi più sorprendenti di Giuseppe Sartorio: il monumento all&#x27;economista e giurista villacidrese Giuseppe Todde, realizzato nel 1894 quando il professore era ancora vivo e in grado di supervisionare il proprio sepolcro. È un vero &quot;quadro vivente&quot; di marmo: la moglie Luigia Oppo è scolpita a grandezza naturale mentre fa visita alla tomba del marito, il cui busto riposa idealizzato dentro l&#x27;edicola. Ma avvicinatevi e abbassate lo sguardo sul pavimento dell&#x27;ingresso del sacello: quello che sembra un pesante tappeto tessuto a fiorami, con le pieghe e le frange morbide, è interamente scolpito nel marmo! È il trionfo del verismo borghese: la vedova appartiene al mondo reale e dolente dei vivi, il defunto al piano sereno della memoria.</p><p>Proseguite ora sotto le arcate bicrome fino a una lapide sorprendentemente spoglia, quasi ascetica, che reca soltanto un nome e due date in numeri romani: <em>Ottone Baccaredda, MDCCIIL – MCMXXI</em> (1848–1921). Niente statue, niente retorica, eppure qui riposa l&#x27;uomo che ha disegnato il volto moderno di Cagliari.</p><p>Nato a Stampace, giornalista brillante, avvocato e polemista anticlericale, Bacaredda fu sindaco a più riprese per oltre trent&#x27;anni a partire dal 1889. Il suo motto era la &quot;casa di vetro&quot;: trasparenza assoluta dei conti comunali. Grazie a una storica causa vinta dal Municipio contro lo Stato nel 1897, ebbe le risorse per trasformare una città ancora stretta nelle sue vecchie fortificazioni in una capitale borghese mediterranea: a lui si devono il Palazzo Civico neogotico di via Roma, la monumentale Passeggiata Coperta del Bastione di Saint Remy, le scuole di piazza del Carmine. Ma la sua carriera non fu solo trionfi: nel maggio del 1906 dovette affrontare il tragico &quot;Maggio rosso&quot;, una sanguinosa rivolta popolare contro il carovita. Quando morì nella sua modesta casa di via San Giovanni il giorno di Santo Stefano del 1921, lasciò un&#x27;impronta così profonda che per i cagliaritani non è mai stato <em>un</em> sindaco, ma semplicemente <em>il</em> Sindaco.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-5">
+      <span class="badge">Tappa 5</span>
+      <h2>Il Cubicolo di Munazio Ireneo: 1.700 anni scavati nella roccia</h2>
+      <div class="meta">Settore meridionale, ai piedi del versante del colle a ridosso della Basilica di Bonaria (Apri in Maps) · ⏱ ~2 minuti e 15 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla lapide di Bacaredda proseguite verso sud-est per circa 50 metri, puntando verso la parete calcarea del colle in direzione della Basilica di Bonaria.</div>
+      <div class="player-row">
+        <audio id="audio-5" controls preload="metadata" src="audio/traccia_05.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_05.mp3" download="Bonaria_Tappa_05.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210016,9.124432" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Preparatevi al salto temporale più vertiginoso della nostra visita. Finora abbiamo camminato tra gli anni Trenta dell&#x27;Ottocento e il primo Novecento; qui, invece, scendiamo di colpo al quarto secolo dopo Cristo, all&#x27;epoca dell&#x27;imperatore Costantino.</p><p>Nel 1888, mentre gli operai scavavano la roccia calcarea per ampliare il cimitero verso la Basilica di Bonaria, i picconi aprirono il varco su tre camere sepolcrali intatte: i cubicoli paleocristiani di Giona, del Buon Pastore e di Munazio Ireneo. Il Comune ebbe la lungimiranza di proteggerli e renderli visitabili, salvando una testimonianza rarissima della necropoli che dal IX secolo avanti Cristo fino all&#x27;età romana aveva bucherellato l&#x27;intero colle.</p><p>Il più ampio di questi ambienti è proprio il cubicolo di Munazio Ireneo: una camera a pianta centrale interamente scavata nella pietra, con nicchie ad arco — gli arcosoli — lungo tutte le pareti e fosse nel pavimento. Quando fu scoperto, le pareti raccontavano una storia a colori vivaci. Sul fondo dell&#x27;arcosolio centrale spiccavano due pavoni variopinti, antico simbolo d&#x27;immortalità perché gli antichi credevano che le carni del pavone non si corrompessero mai; sulla volta erano dipinti miracoli di Cristo immersi in un giardino rigoglioso di uccelli e fiori — l&#x27;immagine del Paradiso — accompagnati da un saluto dipinto in rosso: <em>Pax tecum sit in aeternum cum tuis</em>, &quot;La pace sia con te in eterno, assieme ai tuoi cari&quot;. Sebbene l&#x27;umidità abbia attenuato nei secoli gran parte degli affreschi, recenti restauri conservativi ne tutelano le tracce.</p><p>Ma il dettaglio più commovente è l&#x27;epitaffio marmoreo trovato sul fondo, oggi custodito al Museo Archeologico Nazionale di Cagliari. La lastra fu incisa due volte, su entrambi i lati, perché la prima versione aveva qualche errore di grammatica latina e la famiglia volle correggerla con cura. In entrambi i testi, la moglie Perpetua e il figlio Ireneo ricordano Munazio Ireneo, <em>&quot;uomo buono, integerrimo e incomparabile&quot;</em>, precisando con struggente esattezza quanto fosse durato il suo passaggio sulla terra: <em>&quot;visse in Cristo quarantasei anni, otto mesi, diciotto giorni e cinque ore&quot;</em>. Diciassette secoli ci separano da quella famiglia romana di <em>Karalis</em>, eppure contare perfino le ore della vita di chi si ama ci parla una lingua che non è mai invecchiata.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-6">
+      <span class="badge">Tappa 6</span>
+      <h2>Felice Sanna Manunta: l&#x27;Angelo Secessionista di Francesco Ciusa</h2>
+      <div class="meta">Lungo il viale in salita sul versante del colle (Apri in Maps) · ⏱ ~2 minuti</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dal Cubicolo di Munazio Ireneo iniziate la salita verso est per appena 25 metri lungo il viale che risale il colle.</div>
+      <div class="player-row">
+        <audio id="audio-6" controls preload="metadata" src="audio/traccia_06.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_06.mp3" download="Bonaria_Tappa_06.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210031,9.124709" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Iniziamo la nostra ascesa verso la parte alta del cimitero, e bastano venticinque metri per cambiare completamente secolo e linguaggio artistico. Fermatevi davanti alla tomba dei coniugi Felice Sanna Manunta e Antonietta Manconi, innalzata nel 1914. Alzate lo sguardo verso la figura di marmo bianco che domina il monumento: è un <em>Angelo con la spada</em>.</p><p>Confrontatelo mentalmente con le sculture di Giuseppe Sartorio che abbiamo visto laggiù nel Vecchio Camposanto. Qui non ci sono più pizzi di marmo, lacrime facili, tappeti ricamati o pose da melodramma ottocentesco. Al loro posto c&#x27;è un volume compatto, severo, geometrico, quasi ieratico: le ali serrate, le linee verticali pure, lo sguardo immobile e solenne. È lo stile della Secessione e del Simbolismo europeo, ma filtrato da un&#x27;anima profondamente sarda.</p><p>L&#x27;autore è <strong>Francesco Ciusa</strong> (1883–1949), il più grande scultore sardo del Novecento. Nato a Nuoro, studiò all&#x27;Accademia di Belle Arti di Firenze grazie a una borsa di studio del suo municipio e nel 1907, a soli ventiquattro anni, conquistò l&#x27;Italia intera vincendo il primo premio alla Biennale di Venezia con il capolavoro <em>La madre dell&#x27;ucciso</em>. Trasferitosi a Cagliari per scolpire le decorazioni del nuovo Palazzo Civico di via Roma — proprio quello voluto da Ottone Bacaredda! — Ciusa firmò nello stesso periodo questo angelo custode austero e monumentale.</p><p>In Ciusa il dolore non si sfoga più nel pianto: diventa silenzio, massa, dignità arcaica. Tenete a mente questa purezza di linee quando più avanti passerete lungo i Gradoni Cima e l&#x27;Orto delle Palme, dove altre due lastre — una <em>Resurrezione</em> in bronzo per Antonino Calvia e il compianto per Giuseppina Zani Dettori — richiamano da vicino la sua mano e quella del grande simbolista Leonardo Bistolfi. Con questo Angelo, Bonaria entra a pieno titolo nella modernità del Novecento.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-7">
+      <span class="badge">Tappa 7</span>
+      <h2>Francesca Crobu Warzée: &quot;L&#x27;ultimo bacio&quot; su Viale Generale Carlo Sanna</h2>
+      <div class="meta">A metà altezza di Viale Generale Carlo Sanna, margine sud della Prima Terrazza (Apri in Maps) · ⏱ ~2 minuti e 15 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dall&#x27;Angelo di Ciusa salite di circa 30 metri in direzione nord-est fino a immettervi su Viale Generale Carlo Sanna.</div>
+      <div class="player-row">
+        <audio id="audio-7" controls preload="metadata" src="audio/traccia_07.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_07.mp3" download="Bonaria_Tappa_07.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210222,9.124956" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Ci troviamo a metà altezza del Viale Generale Carlo Sanna, uno degli assi più scenografici del cimitero, affacciato sul versante soleggiato della Prima Terrazza. Qui vi attende quella che molti considerano la creazione più celebre e toccante di Giuseppe Sartorio: <em>&quot;L&#x27;ultimo bacio&quot;</em>, scolpita nel 1894 per Francesca Crobu Warzée.</p><p>Francesca era una giovane donna nata a Iglesias, scomparsa a soli trentasette anni; aveva sposato un facoltoso imprenditore minerario belga, testimone di quella stagione di grandi capitali europei legati alle miniere del Sulcis-Iglesiente. Per lei, Sartorio immagina una tomba completamente a cielo aperto — una &quot;cappella che ha per volta il cielo&quot; — priva di croci, angeli o simboli religiosi tradizionali.</p><p>Guardate la geniale intuizione compositiva dello scultore: il centro emotivo della scena non è la morte, ma chi resta vivo. Francesca giace composta sul sarcofago come immersa in un sonno quieto, avvolta in una coltre di pietra. In piedi accanto al letto funebre c&#x27;è il suo figlio adolescente, impeccabile nella sua elegante divisa alla marinara. Con un gesto pieno di pudore e strazio, il ragazzo solleva il velo funebre dal volto della madre e si china per posarle sulle labbra l&#x27;ultimo bacio.</p><p>Avvicinatevi per osservare la precisione quasi ipnotica dei dettagli: il colletto e il nodo del vestito alla marinara, la caduta morbida del drappo, la tensione delle spalle del ragazzo. Non c&#x27;è trascendenza, non c&#x27;è promessa di paradiso: c&#x27;è soltanto l&#x27;istante sospeso di un addio terreno, congelato nella luce mediterranea.</p><p>Prima di riprendere la salita, lanciate uno sguardo fino in fondo al viale: a chiudere la prospettiva si erge l&#x27;ara classica in granito rosso con serto d&#x27;alloro in bronzo progettata dal pittore <strong>Filippo Figari</strong> per il <strong>Generale Carlo Sanna</strong> (1859–1928), nato a Senorbì e amato dai suoi fanti della gloriosa <strong>Brigata Sassari</strong> come <em>&quot;Babbu Mannu&quot;</em>, il &quot;Grande Padre&quot;. Un omaggio fiero e sobrio ai oltre quindicimila sassarini caduti, feriti o dispersi nella Grande Guerra.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-8">
+      <span class="badge">Tappa 8</span>
+      <h2>Gaetano Cima e i suoi Gradoni: l&#x27;architetto nella sua creatura</h2>
+      <div class="meta">Colombari orientali della Seconda Terrazza, ai piedi dei Gradoni Cima (Apri in Maps) · ⏱ ~2 minuti e 15 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Da &quot;L&#x27;ultimo bacio&quot; salite verso nord-est per circa 60 metri raggiungendo la Seconda Terrazza, proprio davanti alla monumentale scalinata e ai cinque ripiani dei Gradoni Cima.</div>
+      <div class="player-row">
+        <audio id="audio-8" controls preload="metadata" src="audio/traccia_08.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_08.mp3" download="Bonaria_Tappa_08.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210676,9.125372" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Fermatevi qui, riprendete fiato e alzate lo sguardo davanti a voi. Quello che vedete salire lungo il fianco del colle come un gigantesco anfiteatro di pietra è il capolavoro urbanistico di questo camposanto: i celebri <strong>Gradoni Cima</strong>.</p><p>Negli anni Cinquanta dell&#x27;Ottocento il cimitero originario era ormai saturo e l&#x27;espansione verso il colle sembrava un&#x27;impresa disperata, perché questo versante era sfigurato da un&#x27;antica cava di calcare disordinata e scoscesa. Il Comune si rivolse allora al più grande architetto della Sardegna dell&#x27;epoca: <strong>Gaetano Cima</strong> (1805–1878). Nato a Cagliari da una famiglia di origine svizzera, formato all&#x27;Università di Torino e perfezionato all&#x27;Accademia di San Luca a Roma, Cima era il maestro indiscusso dell&#x27;architettura purista e neoclassica nell&#x27;isola.</p><p>Tra il 1854 e il 1868, e in particolare con il progetto del 1860, Cima trasformò il problema in scenografia: appoggiò alla vecchia cava cinque lunghissime schiere di loculi disposte a terrazze ascendenti, cucite insieme da rampe monumentali. Una soluzione razionale, igienica e al tempo stesso maestosa, che ancora oggi orienta lo sguardo dal basso verso il cielo di Bonaria.</p><p>E guardate proprio qui, nei colombari orientali della Seconda Terrazza: per decreto del Municipio, che volle seppellirlo a spese pubbliche nel 1878, Gaetano Cima riposa letteralmente ai piedi della propria creatura. Leggete l&#x27;epigrafe incisa sul suo loculo — è una delle più nobili di tutta Cagliari: <em>&quot;Sappiano i forestieri che qui riposano le spoglie mortali di Gaetano Cima, celebrato architetto. I Cagliaritani suoi concittadini non hanno bisogno di questo ricordo, perché egli rimase vivo nella insigne sua opera: l&#x27;Ospedale Civile&quot;</em>. Il riferimento è al maestoso Ospedale San Giovanni di Dio, nel cuore della città, che insieme al piano regolatore dei quartieri di Marina e Stampace testimonia l&#x27;idea di architettura di Cima: non lusso fine a sé stesso, ma servizio civile, ordine e bellezza per tutta la comunità.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-9">
+      <span class="badge">Tappa 9</span>
+      <h2>La Sommità del Colle: la Cappella Onnis Devoto e &quot;Don Mondinu&quot;</h2>
+      <div class="meta">Cima dei Gradoni Cima e terrazza sommitale del colle · ⏱ ~2 minuti e 45 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Salite la scenografica scalinata dei cinque ripiani dei Gradoni Cima fino alla prima grande cappella in vetta (Cappella Onnis Devoto, ~65 metri); poi percorrete il viale sommitale verso nord per circa 110 metri godendovi il panorama fino al sepolcro aereo di Edmondo De Magistris.</div>
+      <div class="player-row">
+        <audio id="audio-9" controls preload="metadata" src="audio/traccia_09.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_09.mp3" download="Bonaria_Tappa_09.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210225,9.125854" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Ce l&#x27;abbiamo fatta: siamo sulla sommità del Colle di Bonaria! Prima di tutto, voltatevi e lasciate correre lo sguardo oltre i cipressi: i tetti di Cagliari, il porto, il profilo del mare e la luce abbagliante del Golfo degli Angeli. È uno dei belvedere più segreti e commoventi della città.</p><p>Proprio qui, in cima alla lunga scalinata dei Gradoni Cima, sorge la prima cappella monumentale costruita sul culmine del colle: la <strong>Cappella Onnis Devoto</strong>, interamente progettata — architettura e sculture — da Giuseppe Sartorio tra il 1896 e il 1897, in marmi bianchi e grigi. Affacciatevi all&#x27;interno, inondato dalla luce che piove dall&#x27;ampio lucernario. La scena che si apre davanti a voi, rialzata su tre gradini e circondata da un vortice baroccheggiante di angeli e nuvole, nasconde la vicenda reale forse più tragica dell&#x27;intero cimitero.</p><p>Nell&#x27;ottobre del 1894, Salvatore Onnis fu stroncato improvvisamente da un infarto. Sua moglie, Caterina Devoto — una donna già piegata dalla perdita atroce dei suoi tre bambini — non resse l&#x27;ultimo colpo e scelse di togliersi la vita con il veleno proprio accanto al letto di morte del marito. Sartorio, che di solito velava la morte con pudore, qui cede a un verismo bruciante: scolpisce Caterina senza più lacrime, il volto impietrito, mentre si aggrappa convulsamente al corpo senza vita dello sposo. Le nuvole e gli angeli attorno furono quasi un compromesso per rendere accettabile al perbenismo borghese un dolore così assoluto — tanto che nel 1907 lo scultore sardo Cosimo Fadda criticò scherzosamente le &quot;troppe nuvole e scogli&quot; del rivale piemontese. Ma al centro di quella scena resta una forza tragica da poema antico.</p><p>Ora camminate per un centinaio di metri lungo il crinale verso nord: passiamo dal dramma privato alla santità laica e quotidiana. Qui in alto, in un sepolcro affacciato come una vedetta su Cagliari, riposa <strong>Edmondo De Magistris</strong> (1873–1959), che i vecchi cagliaritani ricordano ancora con commozione come <strong>Don Mondinu</strong>, il &quot;medico dei poveri&quot;. Figlio di conti piemontesi e sardi, formatosi presso i salesiani di don Bosco e specializzato tra Napoli, Firenze e Torino, rinunciò alla carriera accademica per fare il medico di base nella sua città d&#x27;adozione, dove parlava abitualmente in sardo con tutti. Entrava nei palazzi aristocratici e nei tuguri più miserabili con la stessa bonomia; ai poveri non chiedeva una lira e, quando mancavano i soldi per le medicine o il pane di una famiglia indigente, arrivava — soffrendone nel suo riserbo — a chiedere un anticipo dell&#x27;onorario ai pazienti ricchi per donarlo a chi non aveva nulla. Riposa qui in alto, come se da questo colle continuasse a vegliare sulla salute della sua Cagliari.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-10">
+      <span class="badge">Tappa 10</span>
+      <h2>L&#x27;Orto delle Palme: il Cimitero degli Acattolici, Tarquinio Sini e Gigi Riva</h2>
+      <div class="meta">Versante settentrionale — Vecchio Orto delle Palme / Campo Palme · ⏱ ~2 minuti e 45 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla sommità scendete lungo il versante nord verso il verde monumentale delle palme (circa 90 metri) fino al Cimitero degli Acattolici (colonna di Joseph Smith). Chi desidera visitare la cappella di Tarquinio Sini può allungare di circa 85 metri verso il fondo del Vecchio Orto delle Palme; poi ci si dirige nella vicina zona del Campo Palme verso la Cappella D&#x27;Arcais (facilmente indicata sul posto dal personale o dai fiori costanti dei visitatori).</div>
+      <div class="player-row">
+        <audio id="audio-10" controls preload="metadata" src="audio/traccia_10.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_10.mp3" download="Bonaria_Tappa_10.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.211291,9.124829" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Scendendo dal crinale nel settore settentrionale, il paesaggio cambia ancora: i cipressi cedono il passo alle grandi palme che danno il nome all&#x27;<strong>Orto delle Palme</strong>, annesso al cimitero alla fine dell&#x27;Ottocento. Qui si intrecciano tre anime diversissime di Cagliari: la città cosmopolita, la città ferita del Novecento e la passione popolare contemporanea.</p><p>Fermatevi prima nel piccolo, suggestivo <strong>Cimitero degli Acattolici</strong>, creato nel 1895 traslando qui le lapidi del vecchio <em>&quot;Cimiterino degli Inglesi&quot;</em> che sorgeva ai margini dell&#x27;orto agrario di <em>Sa Butanica</em>, vicino a via XX Settembre. Al centro spicca una colonna neoclassica sormontata da un&#x27;urna: è la tomba di <strong>Joseph Smith</strong>, giovane segretario della Legazione britannica presso la corte dei Savoia, allora rifugiata a Cagliari per sfuggire a Napoleone. Morì a trentun anni il 24 novembre 1813 a bordo della fregata <em>The Unite</em>. Essendo anglicano, non poteva essere sepolto nei cimiteri parrocchiali cattolici: dovette intervenire di persona re Vittorio Emanuele I per concedergli un giardino fuori le mura. Curiosità da veri osservatori: leggete le due lunghe iscrizioni volute dal suo capo e amico William Hill — quella latina indica correttamente la morte nel 1813, mentre quella inglese riporta un altro bizzarro refuso dello scalpellino, <em>&quot;1816&quot;</em>!</p><p>Poco più in fondo nel Vecchio Orto delle Palme, nella Cappella Murgia-Tanda, riposa uno degli artisti più originali e ironici della Sardegna moderna: <strong>Tarquinio Sini</strong> (1891–1943). Illustratore, cartellonista cinematografico a Torino e Milano, autore della celebre serie <em>Contrasti</em> — dove metteva a confronto con guizzo futurista e Art Déco eleganti signorine alla moda e anziani in costume tradizionale sardo — morì nel giorno più buio di Cagliari: il 17 febbraio 1943, falciato dal primo bombardamento a tappeto alleato mentre correva verso il rifugio della grotta di Santa Restituta a Stampace.</p><p>E poi, in questo stesso settore del Campo Palme, c&#x27;è una tappa che non troverete sul sito del 2017 ma che oggi è il cuore pulsante di Bonaria: la sobria <strong>Cappella D&#x27;Arcais</strong>, dove dal gennaio 2024 riposa <strong>Gigi Riva</strong>, <em>Rombo di Tuono</em> (1944–2024). Nato sul Lago Maggiore e diventato il più sardo dei sardi, capocannoniere eterno della Nazionale e condottiero del leggendario Scudetto del Cagliari nel 1970, rifiutò i miliardi delle squadre del Nord per fedeltà a questa terra. Sulla sua lapide, accanto all&#x27;immagine con la maglia dello scudetto e tra sciarpe rossoblù e fiori sempre freschi, brillano le sue stesse parole: <em>&quot;La Sardegna mi ha dato affetto e continua a darmene, la gente è vicina come se ancora andassi in campo e questa per me è una cosa che non ha prezzo!&quot;</em>. È la prova più bella che questo cimitero non è solo passato: è memoria viva di una comunità intera.</p></div>
+      </details>
+    </article>
+    
+    <article class="card" id="stop-11">
+      <span class="badge">Tappa 11</span>
+      <h2>Il Ritorno al Cuore Antico: Giovanni Spano e Mario De Candia</h2>
+      <div class="meta">Retro della Cappella Cimiteriale Centrale e lato settentrionale del Vecchio Camposanto · ⏱ ~2 minuti e 30 secondi</div>
+      <div class="way"><strong>🚶 Come arrivare:</strong> Dall&#x27;area di Joseph Smith / Campo Palme rientrate verso sud-ovest nel Vecchio Camposanto (circa 60 metri) fino al retro della chiesetta neoclassica centrale (tomba di Giovanni Spano); infine costeggiate il margine nord del Vecchio Camposanto verso l&#x27;uscita (circa 60 metri) fermandovi davanti alla cappella De Candia.</div>
+      <div class="player-row">
+        <audio id="audio-11" controls preload="metadata" src="audio/traccia_11.mp3"></audio>
+      </div>
+      <div class="controls">
+        <a class="btn btn-sec" href="audio/traccia_11.mp3" download="Bonaria_Tappa_11.mp3">⬇ Scarica MP3</a>
+        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210765,9.124765" target="_blank" rel="noopener">📍 Apri in Maps</a>
+      </div>
+      <details class="transcript" open>
+        <summary>Testo della descrizione audio</summary>
+        <div class="script"><p>Stiamo chiudendo il nostro anello, rientrando nel cuore del Vecchio Camposanto, proprio alle spalle della chiesetta cimiteriale neoclassica. Qui vi aspetta forse il gesto più coerente e geniale di tutto il percorso: la tomba del canonico <strong>Giovanni Spano</strong> (1803–1878).</p><p>Nato a Ploaghe, rettore dell&#x27;Università di Cagliari, senatore del Regno, linguista e autore del primo grande vocabolario sardo, Giovanni Spano è considerato il padre dell&#x27;archeologia moderna in Sardegna — e fu perfino il primo storico di questo stesso cimitero! Nel 1869 il Comune gli donò gratuitamente questo spazio in segno di riconoscenza. E cosa fece l&#x27;archeologo, ancora vivo, per prepararsi la propria ultima dimora? Fece issare su quattro colonne un autentico <strong>sarcofago romano</strong> che aveva appena scoperto proprio nei dintorni del colle!</p><p>Guardate la fronte del sarcofago: vedrete convivere due vite a distanza di oltre millecinquecento anni. L&#x27;iscrizione antica ricorda un cittadino romano, <em>Lucius Aurelius Graptus</em>, uomo buono vissuto circa cinquant&#x27;anni; sul lato e in basso, Spano aggiunse la propria dedica e il suo sobriissimo epitaffio finale, coronato dal busto attribuito a Giovanni Pandiani: <em>Patriam dilexit, laboravit</em> — &quot;Amò la Patria e fu sempre operoso&quot;. Un archeologo che sceglie di riposare dentro la Storia che ha dedicato la vita a salvare.</p><p>Proseguite ora per una sessantina di metri lungo il lato settentrionale del Vecchio Camposanto, in direzione dell&#x27;uscita, fino a una sobria cappella del 1844 in marmi bianchi e neri. Qui riposa una rockstar ante litteram dell&#x27;Ottocento europeo: <strong>Giovanni Matteo De Candia</strong>, nato a Cagliari nel 1810, conosciuto in tutti i grandi teatri del mondo semplicemente come <strong>&quot;Mario&quot;</strong>. Tenore dalla voce incantevole, bello, nobile e patriota mazziniano, fu idolatrato a Parigi, Londra e San Pietroburgo — dove cantava spesso al fianco della compagna di vita e di scena Giulia Grisi. Quando morì a Londra nel 1883, rispettando le sue volontà, le sue spoglie furono riportate a casa, accanto al padre. Dopo decenni di abbandono denunciati già nel 1929 sulle pagine dell&#x27;Unione Sarda, il Comune ha avviato il ripristino filologico di questo scrigno.</p><p>Pochi passi ancora verso sinistra e sarete di nuovo al cancello di Piazza Cimitero. Speriamo che, uscendo oggi da Bonaria, non portiate con voi tristezza, ma uno sguardo nuovo su Cagliari: perché le strade, i teatri, i palazzi e persino gli scudetti della città che ritroverete fuori da questo cancello hanno qui, tra questi marmi illuminati dal sole, le loro radici più profonde. Grazie per aver camminato con noi.</p></div>
+      </details>
+    </article>
+    
+</main>
+<footer>
+  Piazza Cimitero / Viale Cimitero, Cagliari · Orari ordinari: Mer, Sab, Dom 08:00–13:00 · Gio 14:30–17:30/18:00 · Lun, Mar, Ven chiuso.<br>
+  Dati e schede storiche di riferimento: <a href="https://www.cimiterobonaria.it/" target="_blank" rel="noopener">cimiterobonaria.it</a> (Comune di Cagliari).
+</footer>
+<script>
+const audios = Array.from(document.querySelectorAll('audio'));
+let autoAdvance = false;
+let currentIdx = -1;
+
+function setActive(idx) {
+  document.querySelectorAll('.card').forEach((el, i) => el.classList.toggle('active', i === idx));
+  if (idx >= 0) {
+    document.getElementById('stop-' + idx).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function setSpeed(val) {
+  const r = parseFloat(val);
+  audios.forEach(a => a.playbackRate = r);
+}
+
+audios.forEach((audio, idx) => {
+  audio.addEventListener('play', () => {
+    audios.forEach((other, j) => { if (j !== idx && !other.paused) other.pause(); });
+    currentIdx = idx;
+    setActive(idx);
+    document.getElementById('status').textContent = 'In riproduzione: Tappa ' + idx;
+  });
+  audio.addEventListener('pause', () => {
+    if (currentIdx === idx && !audio.ended) {
+      document.getElementById('status').textContent = 'In pausa (Tappa ' + idx + ')';
+    }
+  });
+  audio.addEventListener('ended', () => {
+    if (autoAdvance && idx + 1 < audios.length) {
+      audios[idx + 1].currentTime = 0;
+      audios[idx + 1].play();
+    } else {
+      document.getElementById('status').textContent = 'Tappa ' + idx + ' completata';
+    }
+  });
+});
+
+function playSequential() {
+  autoAdvance = true;
+  const start = currentIdx >= 0 ? currentIdx : 0;
+  audios[start].play();
+}
+
+function stopAll() {
+  autoAdvance = false;
+  audios.forEach(a => { a.pause(); a.currentTime = 0; });
+  currentIdx = -1;
+  setActive(-1);
+  document.getElementById('status').textContent = 'Fermo';
+}
+</script>
+</body>
+</html>
