@@ -7,6 +7,20 @@
 
 ---
 
+## Mappa Interattiva Leaflet, Percorsi BRouter & GPS Live
+
+La web-app pubblicata su **GitHub Pages** ([tepepaz.github.io/audioguida-cimitero-bonaria](https://tepepaz.github.io/audioguida-cimitero-bonaria/)) integra una **mappa interattiva Leaflet** (OpenStreetMap / Satellite / Mappa Chiara) con **posizionamento GPS in tempo reale**, **rilevamento automatico della tappa più vicina**, **profilo altimetrico**, **export GPX**, tutti i **55 monumenti ufficiali** cliccabili e **3 percorsi calcolati con [BRouter](https://brouter.de/)** sui viali reali del cimitero, ottimizzati matematicamente per massimizzare ciò che si vede evitando sovrapposizioni:
+
+| Percorso (BRouter) | Distanza | Dislivello | Tratti ripetuti | Monumenti entro 22 m | Profilo BRouter |
+| :--- | :-: | :-: | :-: | :-: | :-: |
+| **1. Anello Audioguida (12 Tracce)** | **1.146 m** | **+42 m** | **0,0%** *(0 m!)* | **41 / 55** | `hiking-beta` |
+| **2. Gran Tour «Vedi Tutto»** | **1.739 m** | **+46 m** | **0,2%** *(4 m)* | **51 / 55** | `hiking-beta` |
+| **3. Accessibile (Senza Scalinate)** | **762 m** | **+4 m** | **6,1%** | **28 / 55** | `trekking` |
+
+I tracciati GeoJSON pre-calcolati con BRouter e il catalogo completo dei monumenti sono disponibili in [`data/routes_brouter.json`](data/routes_brouter.json) e [`data/monuments_55.json`](data/monuments_55.json); direttamente dall'app è inoltre possibile ricalcolare i percorsi live tramite BRouter o scaricare il file `.gpx`.
+
+---
+
 ## 1. Analisi del Sito `cimiterobonaria.it`
 
 Il sito ufficiale ([cimiterobonaria.it](https://www.cimiterobonaria.it/)) è un progetto di valorizzazione digitale del **Comune di Cagliari** (ideato da Nicola Atzori in collaborazione con *Audio Cultura*, piattaforma *JanasMemory*, con testi scientifici firmati dall'archeologo e storico **Mauro Dadea**).

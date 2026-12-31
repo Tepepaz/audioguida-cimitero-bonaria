@@ -2,63 +2,153 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Audioguida — Cimitero Monumentale di Bonaria, Cagliari</title>
-<meta name="description" content="Visita autoguidata e audioguida gratuita in 12 tappe con GPS per il Cimitero Monumentale di Bonaria a Cagliari.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Audioguida e Mappa GPS — Cimitero Monumentale di Bonaria, Cagliari</title>
+<meta name="description" content="Visita autoguidata con mappa Leaflet, percorsi BRouter ottimizzati anti-sovrapposizione, posizionamento GPS live e 12 tracce audio neurali per il Cimitero Monumentale di Bonaria a Cagliari.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <style>
   :root {
     --bg: #f6f3ee; --card: #ffffff; --ink: #23201c; --muted: #665e55;
-    --accent: #7a4b2a; --accent-light: #efe6dc; --border: #e3dbd0;
+    --accent: #9b3d1e; --accent-light: #f3e6df; --border: #e3dbd0;
+    --teal: #0d6e6e; --green: #2e7d32; --blue: #1a73e8;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
-  header { background: #2c2621; color: #f6f3ee; padding: 2rem 1.25rem 1.5rem; text-align: center; }
-  header h1 { margin: 0 0 .4rem; font-size: 1.65rem; font-weight: 600; }
-  header p { margin: 0 auto; max-width: 700px; color: #d5cdc2; font-family: system-ui, sans-serif; font-size: .95rem; }
-  .toolbar { position: sticky; top: 0; z-index: 10; background: #fffdf9; border-bottom: 1px solid var(--border); padding: .75rem 1rem; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: .88rem; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
-  .toolbar select { font-size: .88rem; padding: .35rem .55rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+  header { background: linear-gradient(135deg, #2b241e 0%, #3d3127 100%); color: #f6f3ee; padding: 1.4rem 1rem 1.2rem; text-align: center; }
+  header h1 { margin: 0 0 .3rem; font-size: 1.5rem; font-weight: 600; }
+  header p { margin: 0 auto; max-width: 760px; color: #dcd4c8; font-family: system-ui, -apple-system, sans-serif; font-size: .9rem; }
+
+  .map-section { max-width: 1080px; margin: 1rem auto 0; padding: 0 .85rem; font-family: system-ui, -apple-system, sans-serif; }
+  .route-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .55rem; margin-bottom: .65rem; }
+  .route-tab { cursor: pointer; text-align: left; background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: .65rem .8rem; transition: all .18s; }
+  .route-tab:hover { border-color: #bfb3a4; }
+  .route-tab.active { border-color: var(--route-color, var(--accent)); background: #fffaf7; box-shadow: 0 3px 12px rgba(0,0,0,.07); }
+  .route-tab .rt-title { font-weight: 700; font-size: .92rem; display: flex; align-items: center; gap: .4rem; color: var(--ink); }
+  .route-tab .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .route-tab .rt-stats { font-size: .78rem; color: var(--muted); margin-top: .22rem; }
+
+  .map-toolbar { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; padding: .6rem .75rem; font-size: .83rem; }
+  .map-toolbar-group { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #map { width: 100%; height: 54vh; min-height: 360px; max-height: 600px; border: 1px solid var(--border); z-index: 1; }
+  .map-footer { background: #fff; border: 1px solid var(--border); border-top: none; border-radius: 0 0 12px 12px; padding: .65rem .85rem; }
+  .route-desc { font-size: .84rem; color: #463e36; margin: 0 0 .5rem; }
+  .elev-wrap { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+  .elev-label { font-size: .76rem; color: var(--muted); white-space: nowrap; }
+  #elevSvg { flex: 1; min-width: 200px; height: 46px; display: block; }
+
+  .gps-bar { margin-top: .65rem; background: #eef5ff; border: 1px solid #c6defd; border-radius: 10px; padding: .6rem .85rem; display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; font-size: .86rem; color: #163b6e; }
+  .gps-bar.show { display: flex; }
+  .gps-bar.near { background: #eaf7ee; border-color: #a9dcb8; color: #154d26; }
+  .gps-bar.err { background: #fdeeee; border-color: #f4c2c2; color: #7c1f1f; }
+
+  .toolbar { position: sticky; top: 0; z-index: 20; background: #fffdf9; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 1.15rem; padding: .65rem 1rem; display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; justify-content: center; font-family: system-ui, -apple-system, sans-serif; font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .toolbar select { font-size: .84rem; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
   .status { font-weight: 600; color: var(--accent); }
-  main { max-width: 820px; margin: 1.5rem auto 4rem; padding: 0 1rem; display: grid; gap: 1.25rem; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem 1.4rem; box-shadow: 0 2px 10px rgba(0,0,0,.03); transition: border-color .2s, box-shadow .2s; }
-  .card.active { border-color: var(--accent); box-shadow: 0 4px 18px rgba(122,75,42,.16); }
-  .badge { display: inline-block; background: var(--accent-light); color: var(--accent); font-family: system-ui, sans-serif; font-weight: 700; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .4rem; }
-  .card h2 { margin: .1rem 0 .35rem; font-size: 1.3rem; line-height: 1.3; }
-  .meta { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); }
-  .way { margin-top: .85rem; padding: .65rem .85rem; background: #faf7f2; border-left: 3px solid var(--accent); border-radius: 6px; font-family: system-ui, sans-serif; font-size: .88rem; color: #3d362f; }
-  .player-row { margin: 1rem 0 .65rem; }
+
+  main { max-width: 860px; margin: 1.25rem auto 4rem; padding: 0 .85rem; display: grid; gap: 1.1rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem 1.3rem; box-shadow: 0 2px 10px rgba(0,0,0,.03); transition: border-color .2s, box-shadow .2s; }
+  .card.active { border-color: var(--accent); box-shadow: 0 4px 18px rgba(155,61,30,.16); }
+  .card-top { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-bottom: .35rem; }
+  .badge { display: inline-block; background: var(--accent-light); color: var(--accent); font-family: system-ui, sans-serif; font-weight: 700; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; padding: .18rem .58rem; border-radius: 999px; }
+  .step-pill { display: none; background: #ece8e1; color: #3a342e; font-family: system-ui, sans-serif; font-weight: 600; font-size: .74rem; padding: .18rem .55rem; border-radius: 999px; }
+  .step-pill.visible { display: inline-block; }
+  .card h2 { margin: .1rem 0 .3rem; font-size: 1.22rem; line-height: 1.3; }
+  .meta { font-family: system-ui, sans-serif; font-size: .83rem; color: var(--muted); }
+  .way { margin-top: .7rem; padding: .55rem .8rem; background: #faf7f2; border-left: 3px solid var(--accent); border-radius: 6px; font-family: system-ui, sans-serif; font-size: .84rem; color: #3d362f; }
+  .player-row { margin: .85rem 0 .6rem; }
   .player-row audio { width: 100%; height: 42px; }
-  .controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; font-family: system-ui, sans-serif; }
-  .btn { cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--ink); padding: .45rem .85rem; border-radius: 8px; font-size: .85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: .3rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .6rem; font-family: system-ui, sans-serif; }
+  .btn { cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--ink); padding: .42rem .75rem; border-radius: 8px; font-size: .82rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: .28rem; }
   .btn-play { background: var(--accent); color: #fff; border-color: var(--accent); }
   .btn-play:hover { opacity: .92; }
-  .btn-sec:hover, .btn-map:hover { background: var(--accent-light); }
-  details.transcript summary { cursor: pointer; font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 600; color: var(--muted); user-select: none; margin-top: .25rem; }
-  .script p { margin: .7rem 0; font-size: 1.02rem; }
-  footer { text-align: center; padding: 2rem 1rem; font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted); }
+  .btn-gps { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-gps.on { background: #1558b0; box-shadow: 0 0 0 3px rgba(26,115,232,.25); }
+  .btn-sec:hover { background: var(--accent-light); }
+  details.transcript summary { cursor: pointer; font-family: system-ui, sans-serif; font-size: .84rem; font-weight: 600; color: var(--muted); user-select: none; margin-top: .2rem; }
+  .script p { margin: .65rem 0; font-size: 1rem; }
+  footer { text-align: center; padding: 1.5rem 1rem 2.5rem; font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted); }
+
+  /* Custom Leaflet markers */
+  .num-marker { background: var(--accent); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-weight: 700; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .num-marker.start { background: #23201c; width: 30px; height: 30px; font-size: 13px; }
+  .num-marker.no-audio { background: #5a524a; width: 22px; height: 22px; font-size: 11px; }
+  .gps-pulse { width: 16px; height: 16px; background: #1a73e8; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 6px rgba(26,115,232,.32); animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(26,115,232,.55); } 70% { box-shadow: 0 0 0 14px rgba(26,115,232,0); } 100% { box-shadow: 0 0 0 0 rgba(26,115,232,0); } }
+  .popup-box { font-family: system-ui, sans-serif; min-width: 190px; }
+  .popup-box h3 { margin: 0 0 .25rem; font-size: .95rem; color: #23201c; }
+  .popup-box p { margin: 0 0 .5rem; font-size: .8rem; color: #5f574e; }
+  .popup-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .popup-actions button, .popup-actions a { font-size: .78rem; padding: .32rem .55rem; border-radius: 6px; border: 1px solid #d5cdc2; background: #fff; color: #23201c; cursor: pointer; text-decoration: none; font-weight: 600; }
+  .popup-actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 </style>
 </head>
 <body>
 <header>
-  <h1>🎧 Audioguida — Cimitero Monumentale di Bonaria</h1>
-  <p>Percorso autoguidato ad anello in 12 tappe (~1,1 km · 95–110 min) a Cagliari · Tracce MP3 neurali e navigazione GPS</p>
+  <h1>🎧 Cimitero Monumentale di Bonaria — Mappa GPS &amp; Audioguida</h1>
+  <p>Percorsi pedonali calcolati con <strong>BRouter</strong> su OpenStreetMap, ottimizzati per vedere il massimo senza ripassare sugli stessi viali · 12 tracce MP3 neurali + tutti i 55 monumenti ufficiali</p>
 </header>
+
+<section class="map-section">
+  <div class="route-tabs" id="routeTabs"></div>
+
+  <div class="map-toolbar">
+    <div class="map-toolbar-group">
+      <button class="btn btn-gps" id="gpsBtn" onclick="toggleGPS()">📍 Attiva GPS</button>
+      <button class="btn btn-sec" id="followBtn" onclick="toggleFollow()" style="display:none">🎯 Segui posizione</button>
+      <label style="display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;margin-left:.25rem">
+        <input type="checkbox" id="toggleAll55" checked onchange="toggleAllMonuments(this.checked)">
+        Tutti i 55 monumenti
+      </label>
+    </div>
+    <div class="map-toolbar-group">
+      <button class="btn btn-sec" id="recalcBtn" onclick="recalcBRouterLive()">🔄 Ricalcola BRouter</button>
+      <button class="btn btn-sec" onclick="downloadGPX()">⬇ GPX</button>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="map-footer">
+    <p class="route-desc" id="routeDesc"></p>
+    <div class="elev-wrap">
+      <span class="elev-label" id="elevLabel">Profilo altimetrico (BRouter):</span>
+      <svg id="elevSvg" viewBox="0 0 400 46" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+
+  <div class="gps-bar" id="gpsBar">
+    <div id="gpsInfo">Ricerca segnale GPS…</div>
+    <div id="gpsAction"></div>
+  </div>
+</section>
+
 <div class="toolbar">
   <button class="btn btn-play" onclick="playSequential()">▶ Ascolta in sequenza</button>
   <button class="btn btn-sec" onclick="stopAll()">⏹ Stop</button>
+  <label>Ordine schede:
+    <select id="sortMode" onchange="applyCardOrder()">
+      <option value="route" selected>Ordine percorso (0% sovrapp.)</option>
+      <option value="numeric">Numerico tracce (0–11)</option>
+    </select>
+  </label>
   <label>Velocità:
     <select id="speed" onchange="setSpeed(this.value)">
-      <option value="0.9">0.9x (lenta)</option>
-      <option value="1.0" selected>1.0x (naturale)</option>
+      <option value="0.9">0.9x</option>
+      <option value="1.0" selected>1.0x</option>
       <option value="1.1">1.1x</option>
       <option value="1.25">1.25x</option>
     </select>
   </label>
   <span class="status" id="status">Pronto all'ascolto</span>
 </div>
-<main>
+
+<main id="cardsContainer">
   
-    <article class="card" id="stop-0">
-      <span class="badge">Tappa 0</span>
+    <article class="card" id="track-card-0" data-track="0">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 0</span>
+        <span class="step-pill" id="step-pill-0"></span>
+      </div>
       <h2>Introduzione: Alle porte della città dei silenzi</h2>
       <div class="meta">Ingresso principale di Piazza Cimitero / Viale Cimitero (Apri in Maps) · ⏱ ~2 minuti · Tono: evocativo, posato, introduttivo</div>
       
@@ -66,228 +156,636 @@
         <audio id="audio-0" controls preload="metadata" src="audio/traccia_00.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_00.mp3" download="Bonaria_Tappa_00.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.21080,9.12315" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(0)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_00.mp3" download="Bonaria_Traccia_00.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.21080,9.12315" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Benvenuti al Cimitero Monumentale di Bonaria, uno dei luoghi più intensi, luminosi e sorprendenti di Cagliari. Prima ancora di varcare il cancello, fermatevi un istante ad ascoltare il contrasto intorno a voi: alle vostre spalle corre il traffico di Viale Bonaria; davanti a voi si arrampica sulla pietra calcarea bianca un giardino di cipressi, palme, marmi e memorie che custodisce più di due millenni di storia.</p><p>Proprio dove ora poggiano i vostri piedi, fino ai primi decenni del Novecento, sorgeva una chiesetta romanico-pisana del XII secolo: Santa Maria de Portu Gruttis, nota ai cagliaritani come San Bardilio. Quel nome medievale — <em>Portu Gruttis</em>, &quot;il porto delle grotte&quot; — era un indizio prezioso: questo colle era traforato da centinaia di camere funerarie puniche, romane e paleocristiane. Quando nel 1816 una terribile epidemia colpì una Cagliari di appena dodicimila abitanti, uccidendo quasi seicento persone in quattro mesi, l&#x27;antica usanza di seppellire i morti nelle chiese cittadine divenne insostenibile.</p><p>Sull&#x27;onda dell&#x27;editto napoleonico di Saint-Cloud, le autorità decisero di costruire un camposanto moderno fuori dalle mura. Il progetto del nucleo originario fu affidato al capitano del Genio Militare Luigi Damiano: una pianta regolare divisa in quattro grandi quadrati. Il 28 dicembre 1828 l&#x27;arcivescovo Nicolò Navoni benedisse il recinto; quattro giorni dopo, il 1° gennaio 1829, vi fu sepolto il primo defunto, il commerciante Lorenzo Basciu.</p><p>Da allora il cimitero non smise di crescere, scalando il colle fino al 1968, quando fu chiuso alle nuove concessioni ordinarie, per poi diventare ufficialmente Cimitero Monumentale nel 2011. Oggi compiremo un anello di poco più di un chilometro: partiremo dal Vecchio Camposanto ottocentesco, incontreremo i capolavori di Giuseppe Sartorio e Francesco Ciusa, scenderemo indietro nel tempo fino al quarto secolo dopo Cristo, saliremo i celebri Gradoni di Gaetano Cima fino al panorama sulla città, e rientreremo dall&#x27;Orto delle Palme passando per le tombe di grandi cagliaritani — antichi e contemporanei. Mettetevi comodi, rallentate il passo e varcate la soglia: il viaggio comincia.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-1">
-      <span class="badge">Tappa 1</span>
+    <article class="card" id="track-card-1" data-track="1">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 1</span>
+        <span class="step-pill" id="step-pill-1"></span>
+      </div>
       <h2>Efisino Devoto e la Cappella Pernis: l&#x27;universo di Giuseppe Sartorio</h2>
       <div class="meta">Muro di cinta occidentale del Vecchio Camposanto, subito a destra e a sinistra lungo la cortina d&#x27;ingresso · ⏱ ~2 minuti e 45 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Entrati dal cancello principale, costeggiate il muro occidentale del Vecchio Camposanto: a una quindicina di metri troverete la Cappella della famiglia Devoto e, poco più a nord (circa 40 metri), la scenografica Cappella Pernis.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Entrati dal cancello principale, costeggiate il muro occidentale del Vecchio Camposanto: a una quindicina di metri troverete la Cappella della famiglia Devoto e, poco più a nord (circa 40 metri), la scenografica Cappella Pernis.</div>
       <div class="player-row">
         <audio id="audio-1" controls preload="metadata" src="audio/traccia_01.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_01.mp3" download="Bonaria_Tappa_01.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210794,9.123309" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(1)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_01.mp3" download="Bonaria_Traccia_01.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210794,9.123309" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Pochi passi oltre l&#x27;ingresso e siamo già faccia a faccia con il vero protagonista artistico di Bonaria: Giuseppe Sartorio, scultore piemontese nato in Valsesia nel 1854, che i giornali dell&#x27;epoca ribattezzarono &quot;il Michelangelo dei morti&quot;. Arrivò in Sardegna nel 1885 per inaugurare il monumento a Quintino Sella a Iglesias e rimase folgorato dall&#x27;isola — e l&#x27;isola da lui. Aprì bottega a Cagliari, in via Sassari, e per quasi trent&#x27;anni tradusse in marmo i sogni, l&#x27;orgoglio e i dolori della borghesia sarda.</p><p>Affacciatevi ora alla Cappella Devoto. Accanto alla grande statua di Giovanni Devoto scolpita dal genovese Giovanni Battista Villa, il vostro sguardo sarà calamitato da una figura minuscola e disarmante: il piccolo Efisino Devoto, scolpito da Sartorio nel 1887. Efisino aveva vissuto appena trentatré mesi. Sartorio lo ritrae nei suoi vestiti della festa, seduto su una sedia come se si fosse appena addormentato dopo aver giocato: la testolina abbandonata sul petto, le gambine incrociate, un braccino penzoloni, e stretto nella mano il suo cavallino di legno. È la traduzione in marmo di una fotografia post-mortem, usanza diffusa nell&#x27;Ottocento, ma resa così viva da spezzare il cuore. Abbassate gli occhi sul basamento e leggete le sei parole incise dai genitori, Gerolamo e Agostina: <em>&quot;Cattivo! Perché non ti risvegli?!&quot;</em>. Un rimprovero pieno d&#x27;amore che trasforma il dolore privato di una famiglia del 1887 in un sentimento universale.</p><p>Se proseguite di pochi metri lungo la stessa parete verso nord, incontrerete la prima grande opera cagliaritana di Sartorio, firmata nel 1886: la Cappella Pernis. Qui lo scultore rompe ogni schema classico e costruisce una grotta artificiale in trachite scura, simbolo del ritorno alla terra, illuminata al centro dal bianco purissimo di una fanciulla inginocchiata in preghiera. Il committente ha una storia da romanzo d&#x27;avventura: Josias Pernis, nato in Svizzera nei Grigioni nel 1797, nel 1816 fece naufragio davanti alle coste di Santa Caterina di Pittinuri mentre navigava da Genova a Londra. Aveva diciannove anni, decise di non ripartire più, sposò una giovane vedova cagliaritana che si occupava di forniture navali e costruì un impero commerciale tra sale, vino e navi proprie, fino a diventare presidente della Camera di Commercio.</p><p>Prima di lasciare questa tappa, portate con voi un ultimo enigma su Giuseppe Sartorio: nella notte tra il 19 e il 20 settembre 1922, a sessantasette anni, s&#x27;imbarcò da Olbia sul piroscafo <em>Tocra</em> diretto a Civitavecchia. All&#x27;arrivo in porto non c&#x27;era più. Disgrazia, rapina o suicidio? Il suo corpo non fu mai ritrovato. Per una straordinaria ironia del destino, l&#x27;artista che ha regalato a centinaia di persone la tomba più memorabile della loro storia è rimasto per sempre senza sepoltura.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-2">
-      <span class="badge">Tappa 2</span>
+    <article class="card" id="track-card-2" data-track="2">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 2</span>
+        <span class="step-pill" id="step-pill-2"></span>
+      </div>
       <h2>Elisabetta Cappai Arnoux: la pietra più antica del cimitero (1834)</h2>
       <div class="meta">Lato settentrionale del quarto quadrato, Vecchio Camposanto (Apri in Maps) · ⏱ ~2 minuti</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla Cappella Devoto/Pernis addentratevi verso est nei viali geometrici del Vecchio Camposanto (circa 45–50 metri) fino al margine nord del quarto quadrato.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dalla Cappella Devoto/Pernis addentratevi verso est nei viali geometrici del Vecchio Camposanto (circa 45–50 metri) fino al margine nord del quarto quadrato.</div>
       <div class="player-row">
         <audio id="audio-2" controls preload="metadata" src="audio/traccia_02.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_02.mp3" download="Bonaria_Tappa_02.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210758,9.123671" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(2)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_02.mp3" download="Bonaria_Traccia_02.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210758,9.123671" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Lasciamo per un momento la teatralità romantica del tardo Ottocento e facciamo un salto indietro di mezzo secolo, alle origini sobrie e neoclassiche di questo camposanto. Davanti a voi c&#x27;è una semplice lapide trapezoidale in marmo: è il monumento funebre più antico oggi conservato nel Cimitero di Bonaria.</p><p>Quando il cimitero aprì il 1° gennaio 1829, la prima tomba — quella di Lorenzo Basciu — ebbe probabilmente solo una croce di legno, presto dissolta dal tempo. La prima lapide in pietra di cui abbiamo notizia, annotata dal canonico Giovanni Spano, apparteneva a una bambina di nove anni, Caterina Lostia di Santa Sofia, morta nel 1830, ma quel marmo è andato perduto. Così il primato della memoria spetta a questa stele del 1834, dedicata a Elisabetta Cappai Arnoux dai suoi dodici figli.</p><p>Osservate la compostezza tutta ottocentesca dell&#x27;epitaffio, che loda le virtù domestiche esercitate <em>&quot;nel silenzio, con modestia e singolare costanza&quot;</em>. E se aguzzate lo sguardo sulla data di nascita, scoprirete un piccolo, delizioso errore umano rimasto scolpito per sempre: lo scalpellino incise <em>&quot;nata in Cagliari nel 1870, morta il 18 novembre 1834&quot;</em> — invertendo le cifre del 1780!</p><p>Ma non fermatevi al fronte: fate il giro e guardate il retro della stele. È un piccolo manuale illustrato di simbologia funeraria tra mondo classico e fede cristiana. Vi sono scolpiti un vaso lacrimatoio e due fiaccole capovolte, a indicare la fiamma della vita che si spegne, sotto il versetto del Libro di Giobbe: <em>Breves dies hominis sunt</em>, &quot;brevi sono i giorni dell&#x27;uomo&quot;. Più in basso, accanto alle parole dell&#x27;Apocalisse — <em>&quot;Beati coloro che muoiono nel Signore&quot;</em> — compare un serpente che si morde la coda: l&#x27;antico <em>uroboro</em>, simbolo di eternità e di rinascita ciclica. In meno di un metro di marmo, la Cagliari del 1834 aveva già fuso insieme Bibbia, filosofia antica e affetto filiale.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-3">
-      <span class="badge">Tappa 3</span>
+    <article class="card" id="track-card-3" data-track="3">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 3</span>
+        <span class="step-pill" id="step-pill-3"></span>
+      </div>
       <h2>La Cappella Nurchis: Amina e Jenny, due sorelle nell&#x27;Ottocento sardo</h2>
       <div class="meta">Margine meridionale del Vecchio Camposanto (Apri in Maps) · ⏱ ~2 minuti e 30 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla lapide Cappai Arnoux scendete verso sud attraverso i quadrati del Vecchio Camposanto per circa 35 metri, fino alla fila di cappelle gentilizie lungo il lato meridionale.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dalla lapide Cappai Arnoux scendete verso sud attraverso i quadrati del Vecchio Camposanto per circa 35 metri, fino alla fila di cappelle gentilizie lungo il lato meridionale.</div>
       <div class="player-row">
         <audio id="audio-3" controls preload="metadata" src="audio/traccia_03.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_03.mp3" download="Bonaria_Tappa_03.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210471,9.123799" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(3)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_03.mp3" download="Bonaria_Traccia_03.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210471,9.123799" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Fermatevi davanti alla Cappella Nurchis: dentro questo spazio ristretto convivono le storie di due sorelle, Amina e Jenny, scomparse entrambe giovanissime a due anni di distanza l&#x27;una dall&#x27;altra. Messe l&#x27;una accanto all&#x27;altra, le loro tombe raccontano le due facce — la conquista e la fragilità — della condizione femminile nella Sardegna di fine Ottocento.</p><p>Guardate prima il monumento ad Amina Nurchis Nonnis, scolpito da Ambrogio Celi, uno scultore di Massa Carrara molto attivo a Cagliari: un angelo piangente sotto la croce, forse non memorabile per tecnica — un critico dell&#x27;epoca lo stroncò con sarcasmo — ma fondamentale per ciò che sta scritto sotto. Amina morì a diciassette anni nel febbraio del 1884. L&#x27;epigrafe proclama con orgoglio che <em>&quot;a quindici anni, compagna ed emula dell&#x27;amata sorella, meritò la licenza ginnasiale, primo esempio in Sardegna di quanto possano negli studi mente e cuore di donna&quot;</em>. Pensate a cosa significava nel 1882 varcare la porta di un ginnasio maschile: Amina e sua sorella aprirono letteralmente la strada dell&#x27;istruzione superiore a tutte le donne dell&#x27;isola.</p><p>Ora spostate lo sguardo sul ritratto a figura intera di Jenny Nurchis, morta ventunenne nel 1886 e scolpita da Giuseppe Sartorio tra il 1888 e il 1890. L&#x27;attesa in città per questa statua fu tale che per due anni restò esposto in cappella il modello in gesso prima che arrivasse il marmo definitivo. Guardate la posa drammatica di Jenny: inginocchiata accanto a una grande croce, tende le mani giunte al cielo in un gesto di supplica. Ai suoi piedi, sparsi alla rinfusa sulla pietra, giacciono il violino e gli spartiti che amava suonare.</p><p>Leggete l&#x27;amaro epitaffio voluto dalla madre, Giuseppina Nonnis: <em>&quot;Buona e confidente, Jenny, spenta anzi tempo da crudeli disinganni, ti sia refrigerio nella tomba sconsolata l&#x27;affetto immenso ed inestinguibile di chi non può mentire: la madre&quot;</em>. Dietro quel grido materno c&#x27;è una delusione amorosa, una promessa tradita che in un&#x27;epoca in cui il matrimonio rappresentava l&#x27;orizzonte sociale obbligato di una giovane donna poté spezzare un&#x27;esistenza sensibile. Due sorelle, due lapidi: una celebra la forza pionieristica dell&#x27;intelletto femminile, l&#x27;altra denuncia la crudeltà delle convenzioni del proprio tempo.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-4">
-      <span class="badge">Tappa 4</span>
+    <article class="card" id="track-card-4" data-track="4">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 4</span>
+        <span class="step-pill" id="step-pill-4"></span>
+      </div>
       <h2>Le &quot;Arcate di Lusso&quot;: Giuseppe Todde e Ottone Bacaredda</h2>
       <div class="meta">Varco tra Vecchio Camposanto e Campo San Bardilio, lungo le Arcate di lusso · ⏱ ~2 minuti e 30 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla Cappella Nurchis uscite nel varco che mette in comunicazione il Vecchio Camposanto con il Campo San Bardilio; sulla testata ovest del grande colombario bicromo (le Arcate di lusso) incontrate il monumento Todde, poi percorrete il portico verso est per circa 60 metri fino alla lapide di Ottone Bacaredda.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dalla Cappella Nurchis uscite nel varco che mette in comunicazione il Vecchio Camposanto con il Campo San Bardilio; sulla testata ovest del grande colombario bicromo (le Arcate di lusso) incontrate il monumento Todde, poi percorrete il portico verso est per circa 60 metri fino alla lapide di Ottone Bacaredda.</div>
       <div class="player-row">
         <audio id="audio-4" controls preload="metadata" src="audio/traccia_04.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_04.mp3" download="Bonaria_Tappa_04.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210453,9.123389" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(4)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_04.mp3" download="Bonaria_Traccia_04.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210453,9.123389" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Eccoci nel punto di cerniera tra il nucleo originario del cimitero e il Campo San Bardilio, delimitato a nord da questo elegante colombario neoromanico a fasce bicrome chiamato sin dall&#x27;Ottocento le <em>Arcate di lusso</em>.</p><p>Proprio sulla testata occidentale vi attende uno dei virtuosismi più sorprendenti di Giuseppe Sartorio: il monumento all&#x27;economista e giurista villacidrese Giuseppe Todde, realizzato nel 1894 quando il professore era ancora vivo e in grado di supervisionare il proprio sepolcro. È un vero &quot;quadro vivente&quot; di marmo: la moglie Luigia Oppo è scolpita a grandezza naturale mentre fa visita alla tomba del marito, il cui busto riposa idealizzato dentro l&#x27;edicola. Ma avvicinatevi e abbassate lo sguardo sul pavimento dell&#x27;ingresso del sacello: quello che sembra un pesante tappeto tessuto a fiorami, con le pieghe e le frange morbide, è interamente scolpito nel marmo! È il trionfo del verismo borghese: la vedova appartiene al mondo reale e dolente dei vivi, il defunto al piano sereno della memoria.</p><p>Proseguite ora sotto le arcate bicrome fino a una lapide sorprendentemente spoglia, quasi ascetica, che reca soltanto un nome e due date in numeri romani: <em>Ottone Baccaredda, MDCCIIL – MCMXXI</em> (1848–1921). Niente statue, niente retorica, eppure qui riposa l&#x27;uomo che ha disegnato il volto moderno di Cagliari.</p><p>Nato a Stampace, giornalista brillante, avvocato e polemista anticlericale, Bacaredda fu sindaco a più riprese per oltre trent&#x27;anni a partire dal 1889. Il suo motto era la &quot;casa di vetro&quot;: trasparenza assoluta dei conti comunali. Grazie a una storica causa vinta dal Municipio contro lo Stato nel 1897, ebbe le risorse per trasformare una città ancora stretta nelle sue vecchie fortificazioni in una capitale borghese mediterranea: a lui si devono il Palazzo Civico neogotico di via Roma, la monumentale Passeggiata Coperta del Bastione di Saint Remy, le scuole di piazza del Carmine. Ma la sua carriera non fu solo trionfi: nel maggio del 1906 dovette affrontare il tragico &quot;Maggio rosso&quot;, una sanguinosa rivolta popolare contro il carovita. Quando morì nella sua modesta casa di via San Giovanni il giorno di Santo Stefano del 1921, lasciò un&#x27;impronta così profonda che per i cagliaritani non è mai stato <em>un</em> sindaco, ma semplicemente <em>il</em> Sindaco.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-5">
-      <span class="badge">Tappa 5</span>
+    <article class="card" id="track-card-5" data-track="5">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 5</span>
+        <span class="step-pill" id="step-pill-5"></span>
+      </div>
       <h2>Il Cubicolo di Munazio Ireneo: 1.700 anni scavati nella roccia</h2>
       <div class="meta">Settore meridionale, ai piedi del versante del colle a ridosso della Basilica di Bonaria (Apri in Maps) · ⏱ ~2 minuti e 15 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla lapide di Bacaredda proseguite verso sud-est per circa 50 metri, puntando verso la parete calcarea del colle in direzione della Basilica di Bonaria.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dalla lapide di Bacaredda proseguite verso sud-est per circa 50 metri, puntando verso la parete calcarea del colle in direzione della Basilica di Bonaria.</div>
       <div class="player-row">
         <audio id="audio-5" controls preload="metadata" src="audio/traccia_05.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_05.mp3" download="Bonaria_Tappa_05.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210016,9.124432" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(5)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_05.mp3" download="Bonaria_Traccia_05.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210016,9.124432" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Preparatevi al salto temporale più vertiginoso della nostra visita. Finora abbiamo camminato tra gli anni Trenta dell&#x27;Ottocento e il primo Novecento; qui, invece, scendiamo di colpo al quarto secolo dopo Cristo, all&#x27;epoca dell&#x27;imperatore Costantino.</p><p>Nel 1888, mentre gli operai scavavano la roccia calcarea per ampliare il cimitero verso la Basilica di Bonaria, i picconi aprirono il varco su tre camere sepolcrali intatte: i cubicoli paleocristiani di Giona, del Buon Pastore e di Munazio Ireneo. Il Comune ebbe la lungimiranza di proteggerli e renderli visitabili, salvando una testimonianza rarissima della necropoli che dal IX secolo avanti Cristo fino all&#x27;età romana aveva bucherellato l&#x27;intero colle.</p><p>Il più ampio di questi ambienti è proprio il cubicolo di Munazio Ireneo: una camera a pianta centrale interamente scavata nella pietra, con nicchie ad arco — gli arcosoli — lungo tutte le pareti e fosse nel pavimento. Quando fu scoperto, le pareti raccontavano una storia a colori vivaci. Sul fondo dell&#x27;arcosolio centrale spiccavano due pavoni variopinti, antico simbolo d&#x27;immortalità perché gli antichi credevano che le carni del pavone non si corrompessero mai; sulla volta erano dipinti miracoli di Cristo immersi in un giardino rigoglioso di uccelli e fiori — l&#x27;immagine del Paradiso — accompagnati da un saluto dipinto in rosso: <em>Pax tecum sit in aeternum cum tuis</em>, &quot;La pace sia con te in eterno, assieme ai tuoi cari&quot;. Sebbene l&#x27;umidità abbia attenuato nei secoli gran parte degli affreschi, recenti restauri conservativi ne tutelano le tracce.</p><p>Ma il dettaglio più commovente è l&#x27;epitaffio marmoreo trovato sul fondo, oggi custodito al Museo Archeologico Nazionale di Cagliari. La lastra fu incisa due volte, su entrambi i lati, perché la prima versione aveva qualche errore di grammatica latina e la famiglia volle correggerla con cura. In entrambi i testi, la moglie Perpetua e il figlio Ireneo ricordano Munazio Ireneo, <em>&quot;uomo buono, integerrimo e incomparabile&quot;</em>, precisando con struggente esattezza quanto fosse durato il suo passaggio sulla terra: <em>&quot;visse in Cristo quarantasei anni, otto mesi, diciotto giorni e cinque ore&quot;</em>. Diciassette secoli ci separano da quella famiglia romana di <em>Karalis</em>, eppure contare perfino le ore della vita di chi si ama ci parla una lingua che non è mai invecchiata.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-6">
-      <span class="badge">Tappa 6</span>
+    <article class="card" id="track-card-6" data-track="6">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 6</span>
+        <span class="step-pill" id="step-pill-6"></span>
+      </div>
       <h2>Felice Sanna Manunta: l&#x27;Angelo Secessionista di Francesco Ciusa</h2>
       <div class="meta">Lungo il viale in salita sul versante del colle (Apri in Maps) · ⏱ ~2 minuti</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dal Cubicolo di Munazio Ireneo iniziate la salita verso est per appena 25 metri lungo il viale che risale il colle.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dal Cubicolo di Munazio Ireneo iniziate la salita verso est per appena 25 metri lungo il viale che risale il colle.</div>
       <div class="player-row">
         <audio id="audio-6" controls preload="metadata" src="audio/traccia_06.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_06.mp3" download="Bonaria_Tappa_06.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210031,9.124709" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(6)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_06.mp3" download="Bonaria_Traccia_06.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210031,9.124709" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Iniziamo la nostra ascesa verso la parte alta del cimitero, e bastano venticinque metri per cambiare completamente secolo e linguaggio artistico. Fermatevi davanti alla tomba dei coniugi Felice Sanna Manunta e Antonietta Manconi, innalzata nel 1914. Alzate lo sguardo verso la figura di marmo bianco che domina il monumento: è un <em>Angelo con la spada</em>.</p><p>Confrontatelo mentalmente con le sculture di Giuseppe Sartorio che abbiamo visto laggiù nel Vecchio Camposanto. Qui non ci sono più pizzi di marmo, lacrime facili, tappeti ricamati o pose da melodramma ottocentesco. Al loro posto c&#x27;è un volume compatto, severo, geometrico, quasi ieratico: le ali serrate, le linee verticali pure, lo sguardo immobile e solenne. È lo stile della Secessione e del Simbolismo europeo, ma filtrato da un&#x27;anima profondamente sarda.</p><p>L&#x27;autore è <strong>Francesco Ciusa</strong> (1883–1949), il più grande scultore sardo del Novecento. Nato a Nuoro, studiò all&#x27;Accademia di Belle Arti di Firenze grazie a una borsa di studio del suo municipio e nel 1907, a soli ventiquattro anni, conquistò l&#x27;Italia intera vincendo il primo premio alla Biennale di Venezia con il capolavoro <em>La madre dell&#x27;ucciso</em>. Trasferitosi a Cagliari per scolpire le decorazioni del nuovo Palazzo Civico di via Roma — proprio quello voluto da Ottone Bacaredda! — Ciusa firmò nello stesso periodo questo angelo custode austero e monumentale.</p><p>In Ciusa il dolore non si sfoga più nel pianto: diventa silenzio, massa, dignità arcaica. Tenete a mente questa purezza di linee quando più avanti passerete lungo i Gradoni Cima e l&#x27;Orto delle Palme, dove altre due lastre — una <em>Resurrezione</em> in bronzo per Antonino Calvia e il compianto per Giuseppina Zani Dettori — richiamano da vicino la sua mano e quella del grande simbolista Leonardo Bistolfi. Con questo Angelo, Bonaria entra a pieno titolo nella modernità del Novecento.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-7">
-      <span class="badge">Tappa 7</span>
+    <article class="card" id="track-card-7" data-track="7">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 7</span>
+        <span class="step-pill" id="step-pill-7"></span>
+      </div>
       <h2>Francesca Crobu Warzée: &quot;L&#x27;ultimo bacio&quot; su Viale Generale Carlo Sanna</h2>
       <div class="meta">A metà altezza di Viale Generale Carlo Sanna, margine sud della Prima Terrazza (Apri in Maps) · ⏱ ~2 minuti e 15 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dall&#x27;Angelo di Ciusa salite di circa 30 metri in direzione nord-est fino a immettervi su Viale Generale Carlo Sanna.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dall&#x27;Angelo di Ciusa salite di circa 30 metri in direzione nord-est fino a immettervi su Viale Generale Carlo Sanna.</div>
       <div class="player-row">
         <audio id="audio-7" controls preload="metadata" src="audio/traccia_07.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_07.mp3" download="Bonaria_Tappa_07.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210222,9.124956" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(7)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_07.mp3" download="Bonaria_Traccia_07.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210222,9.124956" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Ci troviamo a metà altezza del Viale Generale Carlo Sanna, uno degli assi più scenografici del cimitero, affacciato sul versante soleggiato della Prima Terrazza. Qui vi attende quella che molti considerano la creazione più celebre e toccante di Giuseppe Sartorio: <em>&quot;L&#x27;ultimo bacio&quot;</em>, scolpita nel 1894 per Francesca Crobu Warzée.</p><p>Francesca era una giovane donna nata a Iglesias, scomparsa a soli trentasette anni; aveva sposato un facoltoso imprenditore minerario belga, testimone di quella stagione di grandi capitali europei legati alle miniere del Sulcis-Iglesiente. Per lei, Sartorio immagina una tomba completamente a cielo aperto — una &quot;cappella che ha per volta il cielo&quot; — priva di croci, angeli o simboli religiosi tradizionali.</p><p>Guardate la geniale intuizione compositiva dello scultore: il centro emotivo della scena non è la morte, ma chi resta vivo. Francesca giace composta sul sarcofago come immersa in un sonno quieto, avvolta in una coltre di pietra. In piedi accanto al letto funebre c&#x27;è il suo figlio adolescente, impeccabile nella sua elegante divisa alla marinara. Con un gesto pieno di pudore e strazio, il ragazzo solleva il velo funebre dal volto della madre e si china per posarle sulle labbra l&#x27;ultimo bacio.</p><p>Avvicinatevi per osservare la precisione quasi ipnotica dei dettagli: il colletto e il nodo del vestito alla marinara, la caduta morbida del drappo, la tensione delle spalle del ragazzo. Non c&#x27;è trascendenza, non c&#x27;è promessa di paradiso: c&#x27;è soltanto l&#x27;istante sospeso di un addio terreno, congelato nella luce mediterranea.</p><p>Prima di riprendere la salita, lanciate uno sguardo fino in fondo al viale: a chiudere la prospettiva si erge l&#x27;ara classica in granito rosso con serto d&#x27;alloro in bronzo progettata dal pittore <strong>Filippo Figari</strong> per il <strong>Generale Carlo Sanna</strong> (1859–1928), nato a Senorbì e amato dai suoi fanti della gloriosa <strong>Brigata Sassari</strong> come <em>&quot;Babbu Mannu&quot;</em>, il &quot;Grande Padre&quot;. Un omaggio fiero e sobrio ai oltre quindicimila sassarini caduti, feriti o dispersi nella Grande Guerra.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-8">
-      <span class="badge">Tappa 8</span>
+    <article class="card" id="track-card-8" data-track="8">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 8</span>
+        <span class="step-pill" id="step-pill-8"></span>
+      </div>
       <h2>Gaetano Cima e i suoi Gradoni: l&#x27;architetto nella sua creatura</h2>
       <div class="meta">Colombari orientali della Seconda Terrazza, ai piedi dei Gradoni Cima (Apri in Maps) · ⏱ ~2 minuti e 15 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Da &quot;L&#x27;ultimo bacio&quot; salite verso nord-est per circa 60 metri raggiungendo la Seconda Terrazza, proprio davanti alla monumentale scalinata e ai cinque ripiani dei Gradoni Cima.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Da &quot;L&#x27;ultimo bacio&quot; salite verso nord-est per circa 60 metri raggiungendo la Seconda Terrazza, proprio davanti alla monumentale scalinata e ai cinque ripiani dei Gradoni Cima.</div>
       <div class="player-row">
         <audio id="audio-8" controls preload="metadata" src="audio/traccia_08.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_08.mp3" download="Bonaria_Tappa_08.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210676,9.125372" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(8)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_08.mp3" download="Bonaria_Traccia_08.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210676,9.125372" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Fermatevi qui, riprendete fiato e alzate lo sguardo davanti a voi. Quello che vedete salire lungo il fianco del colle come un gigantesco anfiteatro di pietra è il capolavoro urbanistico di questo camposanto: i celebri <strong>Gradoni Cima</strong>.</p><p>Negli anni Cinquanta dell&#x27;Ottocento il cimitero originario era ormai saturo e l&#x27;espansione verso il colle sembrava un&#x27;impresa disperata, perché questo versante era sfigurato da un&#x27;antica cava di calcare disordinata e scoscesa. Il Comune si rivolse allora al più grande architetto della Sardegna dell&#x27;epoca: <strong>Gaetano Cima</strong> (1805–1878). Nato a Cagliari da una famiglia di origine svizzera, formato all&#x27;Università di Torino e perfezionato all&#x27;Accademia di San Luca a Roma, Cima era il maestro indiscusso dell&#x27;architettura purista e neoclassica nell&#x27;isola.</p><p>Tra il 1854 e il 1868, e in particolare con il progetto del 1860, Cima trasformò il problema in scenografia: appoggiò alla vecchia cava cinque lunghissime schiere di loculi disposte a terrazze ascendenti, cucite insieme da rampe monumentali. Una soluzione razionale, igienica e al tempo stesso maestosa, che ancora oggi orienta lo sguardo dal basso verso il cielo di Bonaria.</p><p>E guardate proprio qui, nei colombari orientali della Seconda Terrazza: per decreto del Municipio, che volle seppellirlo a spese pubbliche nel 1878, Gaetano Cima riposa letteralmente ai piedi della propria creatura. Leggete l&#x27;epigrafe incisa sul suo loculo — è una delle più nobili di tutta Cagliari: <em>&quot;Sappiano i forestieri che qui riposano le spoglie mortali di Gaetano Cima, celebrato architetto. I Cagliaritani suoi concittadini non hanno bisogno di questo ricordo, perché egli rimase vivo nella insigne sua opera: l&#x27;Ospedale Civile&quot;</em>. Il riferimento è al maestoso Ospedale San Giovanni di Dio, nel cuore della città, che insieme al piano regolatore dei quartieri di Marina e Stampace testimonia l&#x27;idea di architettura di Cima: non lusso fine a sé stesso, ma servizio civile, ordine e bellezza per tutta la comunità.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-9">
-      <span class="badge">Tappa 9</span>
+    <article class="card" id="track-card-9" data-track="9">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 9</span>
+        <span class="step-pill" id="step-pill-9"></span>
+      </div>
       <h2>La Sommità del Colle: la Cappella Onnis Devoto e &quot;Don Mondinu&quot;</h2>
       <div class="meta">Cima dei Gradoni Cima e terrazza sommitale del colle · ⏱ ~2 minuti e 45 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Salite la scenografica scalinata dei cinque ripiani dei Gradoni Cima fino alla prima grande cappella in vetta (Cappella Onnis Devoto, ~65 metri); poi percorrete il viale sommitale verso nord per circa 110 metri godendovi il panorama fino al sepolcro aereo di Edmondo De Magistris.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Salite la scenografica scalinata dei cinque ripiani dei Gradoni Cima fino alla prima grande cappella in vetta (Cappella Onnis Devoto, ~65 metri); poi percorrete il viale sommitale verso nord per circa 110 metri godendovi il panorama fino al sepolcro aereo di Edmondo De Magistris.</div>
       <div class="player-row">
         <audio id="audio-9" controls preload="metadata" src="audio/traccia_09.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_09.mp3" download="Bonaria_Tappa_09.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210225,9.125854" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(9)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_09.mp3" download="Bonaria_Traccia_09.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210225,9.125854" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Ce l&#x27;abbiamo fatta: siamo sulla sommità del Colle di Bonaria! Prima di tutto, voltatevi e lasciate correre lo sguardo oltre i cipressi: i tetti di Cagliari, il porto, il profilo del mare e la luce abbagliante del Golfo degli Angeli. È uno dei belvedere più segreti e commoventi della città.</p><p>Proprio qui, in cima alla lunga scalinata dei Gradoni Cima, sorge la prima cappella monumentale costruita sul culmine del colle: la <strong>Cappella Onnis Devoto</strong>, interamente progettata — architettura e sculture — da Giuseppe Sartorio tra il 1896 e il 1897, in marmi bianchi e grigi. Affacciatevi all&#x27;interno, inondato dalla luce che piove dall&#x27;ampio lucernario. La scena che si apre davanti a voi, rialzata su tre gradini e circondata da un vortice baroccheggiante di angeli e nuvole, nasconde la vicenda reale forse più tragica dell&#x27;intero cimitero.</p><p>Nell&#x27;ottobre del 1894, Salvatore Onnis fu stroncato improvvisamente da un infarto. Sua moglie, Caterina Devoto — una donna già piegata dalla perdita atroce dei suoi tre bambini — non resse l&#x27;ultimo colpo e scelse di togliersi la vita con il veleno proprio accanto al letto di morte del marito. Sartorio, che di solito velava la morte con pudore, qui cede a un verismo bruciante: scolpisce Caterina senza più lacrime, il volto impietrito, mentre si aggrappa convulsamente al corpo senza vita dello sposo. Le nuvole e gli angeli attorno furono quasi un compromesso per rendere accettabile al perbenismo borghese un dolore così assoluto — tanto che nel 1907 lo scultore sardo Cosimo Fadda criticò scherzosamente le &quot;troppe nuvole e scogli&quot; del rivale piemontese. Ma al centro di quella scena resta una forza tragica da poema antico.</p><p>Ora camminate per un centinaio di metri lungo il crinale verso nord: passiamo dal dramma privato alla santità laica e quotidiana. Qui in alto, in un sepolcro affacciato come una vedetta su Cagliari, riposa <strong>Edmondo De Magistris</strong> (1873–1959), che i vecchi cagliaritani ricordano ancora con commozione come <strong>Don Mondinu</strong>, il &quot;medico dei poveri&quot;. Figlio di conti piemontesi e sardi, formatosi presso i salesiani di don Bosco e specializzato tra Napoli, Firenze e Torino, rinunciò alla carriera accademica per fare il medico di base nella sua città d&#x27;adozione, dove parlava abitualmente in sardo con tutti. Entrava nei palazzi aristocratici e nei tuguri più miserabili con la stessa bonomia; ai poveri non chiedeva una lira e, quando mancavano i soldi per le medicine o il pane di una famiglia indigente, arrivava — soffrendone nel suo riserbo — a chiedere un anticipo dell&#x27;onorario ai pazienti ricchi per donarlo a chi non aveva nulla. Riposa qui in alto, come se da questo colle continuasse a vegliare sulla salute della sua Cagliari.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-10">
-      <span class="badge">Tappa 10</span>
+    <article class="card" id="track-card-10" data-track="10">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 10</span>
+        <span class="step-pill" id="step-pill-10"></span>
+      </div>
       <h2>L&#x27;Orto delle Palme: il Cimitero degli Acattolici, Tarquinio Sini e Gigi Riva</h2>
       <div class="meta">Versante settentrionale — Vecchio Orto delle Palme / Campo Palme · ⏱ ~2 minuti e 45 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dalla sommità scendete lungo il versante nord verso il verde monumentale delle palme (circa 90 metri) fino al Cimitero degli Acattolici (colonna di Joseph Smith). Chi desidera visitare la cappella di Tarquinio Sini può allungare di circa 85 metri verso il fondo del Vecchio Orto delle Palme; poi ci si dirige nella vicina zona del Campo Palme verso la Cappella D&#x27;Arcais (facilmente indicata sul posto dal personale o dai fiori costanti dei visitatori).</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dalla sommità scendete lungo il versante nord verso il verde monumentale delle palme (circa 90 metri) fino al Cimitero degli Acattolici (colonna di Joseph Smith). Chi desidera visitare la cappella di Tarquinio Sini può allungare di circa 85 metri verso il fondo del Vecchio Orto delle Palme; poi ci si dirige nella vicina zona del Campo Palme verso la Cappella D&#x27;Arcais (facilmente indicata sul posto dal personale o dai fiori costanti dei visitatori).</div>
       <div class="player-row">
         <audio id="audio-10" controls preload="metadata" src="audio/traccia_10.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_10.mp3" download="Bonaria_Tappa_10.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.211291,9.124829" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(10)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_10.mp3" download="Bonaria_Traccia_10.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.211291,9.124829" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Scendendo dal crinale nel settore settentrionale, il paesaggio cambia ancora: i cipressi cedono il passo alle grandi palme che danno il nome all&#x27;<strong>Orto delle Palme</strong>, annesso al cimitero alla fine dell&#x27;Ottocento. Qui si intrecciano tre anime diversissime di Cagliari: la città cosmopolita, la città ferita del Novecento e la passione popolare contemporanea.</p><p>Fermatevi prima nel piccolo, suggestivo <strong>Cimitero degli Acattolici</strong>, creato nel 1895 traslando qui le lapidi del vecchio <em>&quot;Cimiterino degli Inglesi&quot;</em> che sorgeva ai margini dell&#x27;orto agrario di <em>Sa Butanica</em>, vicino a via XX Settembre. Al centro spicca una colonna neoclassica sormontata da un&#x27;urna: è la tomba di <strong>Joseph Smith</strong>, giovane segretario della Legazione britannica presso la corte dei Savoia, allora rifugiata a Cagliari per sfuggire a Napoleone. Morì a trentun anni il 24 novembre 1813 a bordo della fregata <em>The Unite</em>. Essendo anglicano, non poteva essere sepolto nei cimiteri parrocchiali cattolici: dovette intervenire di persona re Vittorio Emanuele I per concedergli un giardino fuori le mura. Curiosità da veri osservatori: leggete le due lunghe iscrizioni volute dal suo capo e amico William Hill — quella latina indica correttamente la morte nel 1813, mentre quella inglese riporta un altro bizzarro refuso dello scalpellino, <em>&quot;1816&quot;</em>!</p><p>Poco più in fondo nel Vecchio Orto delle Palme, nella Cappella Murgia-Tanda, riposa uno degli artisti più originali e ironici della Sardegna moderna: <strong>Tarquinio Sini</strong> (1891–1943). Illustratore, cartellonista cinematografico a Torino e Milano, autore della celebre serie <em>Contrasti</em> — dove metteva a confronto con guizzo futurista e Art Déco eleganti signorine alla moda e anziani in costume tradizionale sardo — morì nel giorno più buio di Cagliari: il 17 febbraio 1943, falciato dal primo bombardamento a tappeto alleato mentre correva verso il rifugio della grotta di Santa Restituta a Stampace.</p><p>E poi, in questo stesso settore del Campo Palme, c&#x27;è una tappa che non troverete sul sito del 2017 ma che oggi è il cuore pulsante di Bonaria: la sobria <strong>Cappella D&#x27;Arcais</strong>, dove dal gennaio 2024 riposa <strong>Gigi Riva</strong>, <em>Rombo di Tuono</em> (1944–2024). Nato sul Lago Maggiore e diventato il più sardo dei sardi, capocannoniere eterno della Nazionale e condottiero del leggendario Scudetto del Cagliari nel 1970, rifiutò i miliardi delle squadre del Nord per fedeltà a questa terra. Sulla sua lapide, accanto all&#x27;immagine con la maglia dello scudetto e tra sciarpe rossoblù e fiori sempre freschi, brillano le sue stesse parole: <em>&quot;La Sardegna mi ha dato affetto e continua a darmene, la gente è vicina come se ancora andassi in campo e questa per me è una cosa che non ha prezzo!&quot;</em>. È la prova più bella che questo cimitero non è solo passato: è memoria viva di una comunità intera.</p></div>
       </details>
     </article>
     
-    <article class="card" id="stop-11">
-      <span class="badge">Tappa 11</span>
+    <article class="card" id="track-card-11" data-track="11">
+      <div class="card-top">
+        <span class="badge">Traccia Audio 11</span>
+        <span class="step-pill" id="step-pill-11"></span>
+      </div>
       <h2>Il Ritorno al Cuore Antico: Giovanni Spano e Mario De Candia</h2>
       <div class="meta">Retro della Cappella Cimiteriale Centrale e lato settentrionale del Vecchio Camposanto · ⏱ ~2 minuti e 30 secondi</div>
-      <div class="way"><strong>🚶 Come arrivare:</strong> Dall&#x27;area di Joseph Smith / Campo Palme rientrate verso sud-ovest nel Vecchio Camposanto (circa 60 metri) fino al retro della chiesetta neoclassica centrale (tomba di Giovanni Spano); infine costeggiate il margine nord del Vecchio Camposanto verso l&#x27;uscita (circa 60 metri) fermandovi davanti alla cappella De Candia.</div>
+      <div class="way"><strong>🚶 Orientamento:</strong> Dall&#x27;area di Joseph Smith / Campo Palme rientrate verso sud-ovest nel Vecchio Camposanto (circa 60 metri) fino al retro della chiesetta neoclassica centrale (tomba di Giovanni Spano); infine costeggiate il margine nord del Vecchio Camposanto verso l&#x27;uscita (circa 60 metri) fermandovi davanti alla cappella De Candia.</div>
       <div class="player-row">
         <audio id="audio-11" controls preload="metadata" src="audio/traccia_11.mp3"></audio>
       </div>
       <div class="controls">
-        <a class="btn btn-sec" href="audio/traccia_11.mp3" download="Bonaria_Tappa_11.mp3">⬇ Scarica MP3</a>
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=39.210765,9.124765" target="_blank" rel="noopener">📍 Apri in Maps</a>
+        <button class="btn btn-sec" onclick="focusTrackOnMap(11)">🗺️ Vedi su mappa</button>
+        <a class="btn btn-sec" href="audio/traccia_11.mp3" download="Bonaria_Traccia_11.mp3">⬇ MP3</a>
+        <a class="btn btn-sec" href="https://www.google.com/maps/search/?api=1&amp;query=39.210765,9.124765" target="_blank" rel="noopener">🧭 Maps</a>
       </div>
-      <details class="transcript" open>
-        <summary>Testo della descrizione audio</summary>
+      <details class="transcript">
+        <summary>Leggi testo della descrizione audio</summary>
         <div class="script"><p>Stiamo chiudendo il nostro anello, rientrando nel cuore del Vecchio Camposanto, proprio alle spalle della chiesetta cimiteriale neoclassica. Qui vi aspetta forse il gesto più coerente e geniale di tutto il percorso: la tomba del canonico <strong>Giovanni Spano</strong> (1803–1878).</p><p>Nato a Ploaghe, rettore dell&#x27;Università di Cagliari, senatore del Regno, linguista e autore del primo grande vocabolario sardo, Giovanni Spano è considerato il padre dell&#x27;archeologia moderna in Sardegna — e fu perfino il primo storico di questo stesso cimitero! Nel 1869 il Comune gli donò gratuitamente questo spazio in segno di riconoscenza. E cosa fece l&#x27;archeologo, ancora vivo, per prepararsi la propria ultima dimora? Fece issare su quattro colonne un autentico <strong>sarcofago romano</strong> che aveva appena scoperto proprio nei dintorni del colle!</p><p>Guardate la fronte del sarcofago: vedrete convivere due vite a distanza di oltre millecinquecento anni. L&#x27;iscrizione antica ricorda un cittadino romano, <em>Lucius Aurelius Graptus</em>, uomo buono vissuto circa cinquant&#x27;anni; sul lato e in basso, Spano aggiunse la propria dedica e il suo sobriissimo epitaffio finale, coronato dal busto attribuito a Giovanni Pandiani: <em>Patriam dilexit, laboravit</em> — &quot;Amò la Patria e fu sempre operoso&quot;. Un archeologo che sceglie di riposare dentro la Storia che ha dedicato la vita a salvare.</p><p>Proseguite ora per una sessantina di metri lungo il lato settentrionale del Vecchio Camposanto, in direzione dell&#x27;uscita, fino a una sobria cappella del 1844 in marmi bianchi e neri. Qui riposa una rockstar ante litteram dell&#x27;Ottocento europeo: <strong>Giovanni Matteo De Candia</strong>, nato a Cagliari nel 1810, conosciuto in tutti i grandi teatri del mondo semplicemente come <strong>&quot;Mario&quot;</strong>. Tenore dalla voce incantevole, bello, nobile e patriota mazziniano, fu idolatrato a Parigi, Londra e San Pietroburgo — dove cantava spesso al fianco della compagna di vita e di scena Giulia Grisi. Quando morì a Londra nel 1883, rispettando le sue volontà, le sue spoglie furono riportate a casa, accanto al padre. Dopo decenni di abbandono denunciati già nel 1929 sulle pagine dell&#x27;Unione Sarda, il Comune ha avviato il ripristino filologico di questo scrigno.</p><p>Pochi passi ancora verso sinistra e sarete di nuovo al cancello di Piazza Cimitero. Speriamo che, uscendo oggi da Bonaria, non portiate con voi tristezza, ma uno sguardo nuovo su Cagliari: perché le strade, i teatri, i palazzi e persino gli scudetti della città che ritroverete fuori da questo cancello hanno qui, tra questi marmi illuminati dal sole, le loro radici più profonde. Grazie per aver camminato con noi.</p></div>
       </details>
     </article>
     
 </main>
+
 <footer>
   Piazza Cimitero / Viale Cimitero, Cagliari · Orari ordinari: Mer, Sab, Dom 08:00–13:00 · Gio 14:30–17:30/18:00 · Lun, Mar, Ven chiuso.<br>
-  Dati e schede storiche di riferimento: <a href="https://www.cimiterobonaria.it/" target="_blank" rel="noopener">cimiterobonaria.it</a> (Comune di Cagliari).
+  Routing pedonale: <a href="https://brouter.de/" target="_blank" rel="noopener">BRouter</a> &amp; <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> · Schede storiche: <a href="https://www.cimiterobonaria.it/" target="_blank" rel="noopener">cimiterobonaria.it</a> (Comune di Cagliari).
 </footer>
-<script>
-const audios = Array.from(document.querySelectorAll('audio'));
-let autoAdvance = false;
-let currentIdx = -1;
 
-function setActive(idx) {
-  document.querySelectorAll('.card').forEach((el, i) => el.classList.toggle('active', i === idx));
-  if (idx >= 0) {
-    document.getElementById('stop-' + idx).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const ROUTES = {"route1":{"name":"Anello Audioguida (12 Tappe)","short":"Audioguida","color":"#9b3d1e","desc":"Percorso ad anello ottimizzato con 0% di tratti ripetuti: tocca tutte le 12 tracce audio e passa accanto a 41 monumenti su 55.","est_min":"95–110 min","profile":"hiking-beta","length_m":1146,"ascend_m":42,"seen_count":41,"overlap_pct":0.0,"coordinates":[[9.123275,39.210834,3.0],[9.123302,39.21118,3.0],[9.12331,39.211179,3.0],[9.123409,39.211175,3.0],[9.123388,39.210829,3.0],[9.123953,39.210803,3.0],[9.123976,39.21115,3.0],[9.123984,39.211281,3.0],[9.124462,39.211263,4.0],[9.124506,39.211768,4.0],[9.124675,39.211752,4.8],[9.125064,39.211714,6.2],[9.125146,39.211706,6.5],[9.125376,39.211687,10.0],[9.125455,39.211681,12.5],[9.12553,39.211677,15.0],[9.125611,39.211672,17.5],[9.125708,39.211667,20.2],[9.125797,39.211662,22.8],[9.125879,39.211657,24.5],[9.125863,39.211321,25.2],[9.126012,39.211316,28.0],[9.126018,39.211273,28.2],[9.125931,39.211274,26.8],[9.125917,39.211111,27.8],[9.12585,39.211115,27.0],[9.125754,39.21112,24.2],[9.125662,39.211124,21.2],[9.125572,39.211128,18.2],[9.125493,39.211132,16.0],[9.125418,39.211136,13.8],[9.125404,39.211136,13.2],[9.125335,39.21114,11.2],[9.12511,39.211151,7.8],[9.125025,39.211153,7.0],[9.124737,39.211168,5.8],[9.124716,39.210864,6.8],[9.124775,39.210861,6.8],[9.124765,39.210672,7.0],[9.124997,39.210665,7.5],[9.125081,39.210662,8.2],[9.125373,39.210649,13.5],[9.12535,39.210339,13.2],[9.125425,39.210336,14.8],[9.125792,39.210323,26.2],[9.125425,39.210336,14.8],[9.125418,39.210301,14.5],[9.125394,39.210289,14.0],[9.125348,39.210281,13.2],[9.125307,39.210281,12.5],[9.125081,39.210291,10.5],[9.124883,39.210108,12.5],[9.124819,39.210121,11.8],[9.124741,39.210097,11.8],[9.124691,39.210075,11.0],[9.124664,39.210024,11.0],[9.124619,39.209811,15.0],[9.124572,39.209776,16.2],[9.124527,39.209761,17.0],[9.124497,39.209768,17.0],[9.124405,39.209832,12.8],[9.124343,39.209887,8.8],[9.124381,39.209907,8.8],[9.124406,39.210319,4.5],[9.123917,39.210347,3.0],[9.123922,39.210412,3.0],[9.123926,39.210455,3.0],[9.123361,39.210481,3.0],[9.123388,39.210829,3.0],[9.123275,39.210834,3.0]],"waypoints_brouter":[[9.123275,39.210834],[9.123275,39.210834],[9.123311,39.21118],[9.123953,39.210803],[9.124462,39.211263],[9.125931,39.211274],[9.124737,39.211168],[9.124765,39.210672],[9.125373,39.210649],[9.125792,39.210323],[9.125081,39.210291],[9.124664,39.210024],[9.124381,39.209907],[9.123923,39.210413],[9.123926,39.210455],[9.123361,39.210481],[9.123275,39.210834]],"stops":[{"step":0,"key":"Ingresso","label":"Ingresso Piazza Cimitero","sector":"Piazza Cimitero / Viale Cimitero","track":0,"scheda_id":null,"lat":39.210834,"lon":9.123275,"snap_lat":39.210834,"snap_lon":9.123275},{"step":1,"key":"T1_Efisino_Devoto","label":"Efisino Devoto (G. Sartorio)","sector":"Vecchio Camposanto Ovest","track":1,"scheda_id":"b00014","lat":39.210794,"lon":9.123309,"snap_lat":39.210834,"snap_lon":9.123275},{"step":2,"key":"T1_Josias_Pernis","label":"Cappella Josias Pernis (G. Sartorio)","sector":"Vecchio Camposanto Nord-Ovest","track":1,"scheda_id":"b00034","lat":39.211148,"lon":9.123344,"snap_lat":39.21118,"snap_lon":9.123311},{"step":3,"key":"T2_Cappai_Arnoux","label":"Elisabetta Cappai Arnoux (1834)","sector":"Vecchio Camposanto — 4° Quadrato","track":2,"scheda_id":"b00005","lat":39.210758,"lon":9.123671,"snap_lat":39.210803,"snap_lon":9.123953},{"step":4,"key":"T11_Mario_De_Candia","label":"Mario De Candia (Tenore)","sector":"Vecchio Camposanto Nord","track":11,"scheda_id":"b00028","lat":39.211178,"lon":9.124344,"snap_lat":39.211263,"snap_lon":9.124462},{"step":5,"key":"T9_De_Magistris","label":"Edmondo De Magistris (Don Mondinu)","sector":"Sommità del Colle","track":9,"scheda_id":"b00041","lat":39.211244,"lon":9.125854,"snap_lat":39.211274,"snap_lon":9.125931},{"step":6,"key":"T10_Joseph_Smith","label":"Joseph Smith (Cimitero Acattolici)","sector":"Vecchio Orto delle Palme","track":10,"scheda_id":"b00044","lat":39.211291,"lon":9.124829,"snap_lat":39.211168,"snap_lon":9.124737},{"step":7,"key":"T11_Giovanni_Spano","label":"Giovanni Spano (Sarcofago romano)","sector":"Retro Cappella Centrale","track":11,"scheda_id":"b00046","lat":39.210765,"lon":9.124765,"snap_lat":39.210672,"snap_lon":9.124765},{"step":8,"key":"T8_Gaetano_Cima","label":"Gaetano Cima e Gradoni Cima","sector":"Seconda Terrazza","track":8,"scheda_id":"b00008","lat":39.210676,"lon":9.125372,"snap_lat":39.210649,"snap_lon":9.125373},{"step":9,"key":"T9_Onnis_Devoto","label":"Cappella Onnis Devoto (G. Sartorio)","sector":"Sommità dei Gradoni Cima","track":9,"scheda_id":"b00013","lat":39.210225,"lon":9.125854,"snap_lat":39.210323,"snap_lon":9.125792},{"step":10,"key":"T7_Crobu_Warzee","label":"Francesca Crobu Warzée (L'ultimo bacio)","sector":"Viale Generale Carlo Sanna","track":7,"scheda_id":"b00010","lat":39.210222,"lon":9.124956,"snap_lat":39.210291,"snap_lon":9.125081},{"step":11,"key":"T6_Ciusa_Sanna_Manunta","label":"Felice Sanna Manunta (Angelo di Ciusa)","sector":"Salita versante nord del Colle","track":6,"scheda_id":"b00039","lat":39.210031,"lon":9.124709,"snap_lat":39.210024,"snap_lon":9.124664},{"step":12,"key":"T5_Munazio_Ireneo","label":"Cubicolo di Munazio Ireneo (IV sec.)","sector":"Settore Sud — lato Basilica","track":5,"scheda_id":"b00030","lat":39.210016,"lon":9.124432,"snap_lat":39.209907,"snap_lon":9.124381},{"step":13,"key":"T4_Ottone_Bacaredda","label":"Ottone Bacaredda (Sindaco)","sector":"Campo San Bardilio — Arcate di lusso","track":4,"scheda_id":"b00002","lat":39.210395,"lon":9.124082,"snap_lat":39.210413,"snap_lon":9.123923},{"step":14,"key":"T3_Amina_Jenny_Nurchis","label":"Cappella Nurchis: Amina e Jenny","sector":"Vecchio Camposanto Sud","track":3,"scheda_id":"b00031","lat":39.210471,"lon":9.123799,"snap_lat":39.210455,"snap_lon":9.123926},{"step":15,"key":"T4_Giuseppe_Todde","label":"Giuseppe Todde (Arcate di lusso)","sector":"Campo San Bardilio — Arcate di lusso","track":4,"scheda_id":"b00049","lat":39.210453,"lon":9.123389,"snap_lat":39.210481,"snap_lon":9.123361}]},"route2":{"name":"Gran Tour «Vedi Tutto»","short":"Gran Tour","color":"#0d6e6e","desc":"Copertura massima del cimitero (51 monumenti su 55) con appena 0,2% di sovrapposizioni: include Orto delle Palme nord e lato orientale.","est_min":"120–140 min","profile":"hiking-beta","length_m":1739,"ascend_m":46,"seen_count":51,"overlap_pct":0.2,"coordinates":[[9.123275,39.210834,3.0],[9.123302,39.21118,3.0],[9.12331,39.211179,3.0],[9.123409,39.211175,3.0],[9.123388,39.210829,3.0],[9.123361,39.210481,3.0],[9.123926,39.210455,3.0],[9.123922,39.210412,3.0],[9.123917,39.210347,3.0],[9.124406,39.210319,4.5],[9.124534,39.210314,6.0],[9.125081,39.210291,10.5],[9.125307,39.210281,12.5],[9.125348,39.210281,13.2],[9.125394,39.210289,14.0],[9.125418,39.210301,14.5],[9.125425,39.210336,14.8],[9.125792,39.210323,26.2],[9.125425,39.210336,14.8],[9.12535,39.210339,13.2],[9.125373,39.210649,13.5],[9.125081,39.210662,8.2],[9.124997,39.210665,7.5],[9.124765,39.210672,7.0],[9.124775,39.210861,6.8],[9.124716,39.210864,6.8],[9.124737,39.211168,5.8],[9.124628,39.211174,5.0],[9.124595,39.211175,4.8],[9.124591,39.211125,5.0],[9.124572,39.210871,5.2],[9.124565,39.210777,5.2],[9.124483,39.210779,4.2],[9.123953,39.210803,3.0],[9.123976,39.21115,3.0],[9.123984,39.211281,3.0],[9.124462,39.211263,4.0],[9.124506,39.211768,4.0],[9.124675,39.211752,4.8],[9.124709,39.212117,5.5],[9.125091,39.212046,7.0],[9.125176,39.21203,7.5],[9.125396,39.211989,10.5],[9.125376,39.211687,10.0],[9.125455,39.211681,12.5],[9.12553,39.211677,15.0],[9.125611,39.211672,17.5],[9.125708,39.211667,20.2],[9.125797,39.211662,22.8],[9.125879,39.211657,24.5],[9.125863,39.211321,25.2],[9.126012,39.211316,28.0],[9.126018,39.211273,28.2],[9.125931,39.211274,26.8],[9.125917,39.211111,27.8],[9.125911,39.211038,28.0],[9.126093,39.211049,29.8],[9.126108,39.21105,29.8],[9.126156,39.210711,29.5],[9.126036,39.210695,29.0],[9.126054,39.210572,28.8],[9.126027,39.210054,25.2],[9.126005,39.209599,25.2],[9.126041,39.209591,25.0],[9.126029,39.209525,24.8],[9.12626,39.209464,22.5],[9.126259,39.209462,22.0],[9.126256,39.209394,22.0],[9.126185,39.209403,23.0],[9.12587,39.209476,25.0],[9.125594,39.20956,20.5],[9.125399,39.209621,20.5],[9.1252,39.209699,18.5],[9.125064,39.209776,17.0],[9.124979,39.209843,16.2],[9.124949,39.209879,16.0],[9.124949,39.209984,15.5],[9.124923,39.210059,14.0],[9.124883,39.210108,12.5],[9.124819,39.210121,11.8],[9.124741,39.210097,11.8],[9.124691,39.210075,11.0],[9.124664,39.210024,11.0],[9.124619,39.209811,15.0],[9.124572,39.209776,16.2],[9.124527,39.209761,17.0],[9.124497,39.209768,17.0],[9.124405,39.209832,12.8],[9.124343,39.209887,8.8],[9.124381,39.209907,8.8],[9.124343,39.209887,8.8],[9.124331,39.20988,8.8],[9.124229,39.209899,6.0],[9.124144,39.2099,4.5],[9.124104,39.209901,4.5],[9.123877,39.209933,3.8],[9.12387,39.209893,3.8],[9.123615,39.209976,3.0],[9.123312,39.210083,2.8],[9.12322,39.210087,2.5],[9.123275,39.210834,3.0]],"waypoints_brouter":[[9.123275,39.210834],[9.123311,39.21118],[9.123361,39.210481],[9.123926,39.210455],[9.123923,39.210413],[9.125081,39.210291],[9.125792,39.210323],[9.125373,39.210649],[9.124765,39.210672],[9.124737,39.211168],[9.123953,39.210803],[9.123953,39.210803],[9.124462,39.211263],[9.124506,39.211768],[9.124709,39.212117],[9.125396,39.211989],[9.125931,39.211274],[9.126028,39.210055],[9.12626,39.209463],[9.124979,39.209843],[9.124664,39.210024],[9.124381,39.209907],[9.123615,39.209976],[9.123275,39.210834],[9.123275,39.210834]],"stops":[{"step":0,"key":"Ingresso","label":"Ingresso Piazza Cimitero","sector":"Piazza Cimitero / Viale Cimitero","track":0,"scheda_id":null,"lat":39.210834,"lon":9.123275,"snap_lat":39.210834,"snap_lon":9.123275},{"step":1,"key":"T1_Josias_Pernis","label":"Cappella Josias Pernis (G. Sartorio)","sector":"Vecchio Camposanto Nord-Ovest","track":1,"scheda_id":"b00034","lat":39.211148,"lon":9.123344,"snap_lat":39.21118,"snap_lon":9.123311},{"step":2,"key":"T4_Giuseppe_Todde","label":"Giuseppe Todde (Arcate di lusso)","sector":"Campo San Bardilio — Arcate di lusso","track":4,"scheda_id":"b00049","lat":39.210453,"lon":9.123389,"snap_lat":39.210481,"snap_lon":9.123361},{"step":3,"key":"T3_Amina_Jenny_Nurchis","label":"Cappella Nurchis: Amina e Jenny","sector":"Vecchio Camposanto Sud","track":3,"scheda_id":"b00031","lat":39.210471,"lon":9.123799,"snap_lat":39.210455,"snap_lon":9.123926},{"step":4,"key":"T4_Ottone_Bacaredda","label":"Ottone Bacaredda (Sindaco)","sector":"Campo San Bardilio — Arcate di lusso","track":4,"scheda_id":"b00002","lat":39.210395,"lon":9.124082,"snap_lat":39.210413,"snap_lon":9.123923},{"step":5,"key":"T7_Crobu_Warzee","label":"Francesca Crobu Warzée (L'ultimo bacio)","sector":"Viale Generale Carlo Sanna","track":7,"scheda_id":"b00010","lat":39.210222,"lon":9.124956,"snap_lat":39.210291,"snap_lon":9.125081},{"step":6,"key":"T9_Onnis_Devoto","label":"Cappella Onnis Devoto (G. Sartorio)","sector":"Sommità dei Gradoni Cima","track":9,"scheda_id":"b00013","lat":39.210225,"lon":9.125854,"snap_lat":39.210323,"snap_lon":9.125792},{"step":7,"key":"T8_Gaetano_Cima","label":"Gaetano Cima e Gradoni Cima","sector":"Seconda Terrazza","track":8,"scheda_id":"b00008","lat":39.210676,"lon":9.125372,"snap_lat":39.210649,"snap_lon":9.125373},{"step":8,"key":"T11_Giovanni_Spano","label":"Giovanni Spano (Sarcofago romano)","sector":"Retro Cappella Centrale","track":11,"scheda_id":"b00046","lat":39.210765,"lon":9.124765,"snap_lat":39.210672,"snap_lon":9.124765},{"step":9,"key":"T10_Joseph_Smith","label":"Joseph Smith (Cimitero Acattolici)","sector":"Vecchio Orto delle Palme","track":10,"scheda_id":"b00044","lat":39.211291,"lon":9.124829,"snap_lat":39.211168,"snap_lon":9.124737},{"step":10,"key":"EX_Serpieri","label":"Enrico Serpieri (S. Galavotti)","sector":"Viale Centrale Vecchio Camposanto","track":null,"scheda_id":"b00042","lat":39.210848,"lon":9.12417,"snap_lat":39.210803,"snap_lon":9.123953},{"step":11,"key":"T2_Cappai_Arnoux","label":"Elisabetta Cappai Arnoux (1834)","sector":"Vecchio Camposanto — 4° Quadrato","track":2,"scheda_id":"b00005","lat":39.210758,"lon":9.123671,"snap_lat":39.210803,"snap_lon":9.123953},{"step":12,"key":"T11_Mario_De_Candia","label":"Mario De Candia (Tenore)","sector":"Vecchio Camposanto Nord","track":11,"scheda_id":"b00028","lat":39.211178,"lon":9.124344,"snap_lat":39.211263,"snap_lon":9.124462},{"step":13,"key":"EX_Perregaux","label":"Alexandre Charles Perregaux","sector":"Orto delle Palme","track":null,"scheda_id":"b00035","lat":39.21168,"lon":9.124339,"snap_lat":39.211768,"snap_lon":9.124506},{"step":14,"key":"EX_Tarquinio_Sini","label":"Tarquinio Sini (Artista)","sector":"Fondo Vecchio Orto delle Palme","track":10,"scheda_id":"b00043","lat":39.212082,"lon":9.12465,"snap_lat":39.212117,"snap_lon":9.124709},{"step":15,"key":"EX_Attilio_Mereu","label":"Attilio Mereu (Medaglia d'Oro)","sector":"Colombario Nord Orto delle Palme","track":null,"scheda_id":"b00027","lat":39.211982,"lon":9.12538,"snap_lat":39.211989,"snap_lon":9.125396},{"step":16,"key":"T9_De_Magistris","label":"Edmondo De Magistris (Don Mondinu)","sector":"Sommità del Colle","track":9,"scheda_id":"b00041","lat":39.211244,"lon":9.125854,"snap_lat":39.211274,"snap_lon":9.125931},{"step":17,"key":"EX_Cesare_Pintus","label":"Cesare Pintus (Sindaco)","sector":"Muro Orientale","track":null,"scheda_id":"b00052","lat":39.209903,"lon":9.126324,"snap_lat":39.210055,"snap_lon":9.126028},{"step":18,"key":"EX_Piero_Schiavazzi","label":"Piero Schiavazzi (Tenore)","sector":"Colombario Orientale","track":null,"scheda_id":"b00040","lat":39.209473,"lon":9.126305,"snap_lat":39.209463,"snap_lon":9.12626},{"step":19,"key":"EX_Cenza_Thermes","label":"Cenza Thermes (Scrittrice)","sector":"Settore Sud-Est","track":null,"scheda_id":"b00048","lat":39.209776,"lon":9.124916,"snap_lat":39.209843,"snap_lon":9.124979},{"step":20,"key":"T6_Ciusa_Sanna_Manunta","label":"Felice Sanna Manunta (Angelo di Ciusa)","sector":"Salita versante nord del Colle","track":6,"scheda_id":"b00039","lat":39.210031,"lon":9.124709,"snap_lat":39.210024,"snap_lon":9.124664},{"step":21,"key":"T5_Munazio_Ireneo","label":"Cubicolo di Munazio Ireneo (IV sec.)","sector":"Settore Sud — lato Basilica","track":5,"scheda_id":"b00030","lat":39.210016,"lon":9.124432,"snap_lat":39.209907,"snap_lon":9.124381},{"step":22,"key":"EX_Patrizio_Gennari","label":"Patrizio Gennari (Orto Botanico)","sector":"Colombario Sud Campo San Bardilio","track":null,"scheda_id":"b00017","lat":39.210041,"lon":9.123608,"snap_lat":39.209976,"snap_lon":9.123615},{"step":23,"key":"T1_Efisino_Devoto","label":"Efisino Devoto (G. Sartorio)","sector":"Vecchio Camposanto Ovest","track":1,"scheda_id":"b00014","lat":39.210794,"lon":9.123309,"snap_lat":39.210834,"snap_lon":9.123275}]},"route3":{"name":"Accessibile (Senza Scalinate)","short":"Accessibile","color":"#2e7d32","desc":"Itinerario pianeggiante (+4 m di dislivello, nessuna scalinata) tra Vecchio Camposanto, Campo San Bardilio e Cappella Centrale.","est_min":"50–65 min","profile":"trekking","length_m":762,"ascend_m":4,"seen_count":28,"overlap_pct":6.1,"coordinates":[[9.123275,39.210834,3.0],[9.12322,39.210087,2.5],[9.123312,39.210083,2.8],[9.123615,39.209976,3.0],[9.12387,39.209893,3.8],[9.123877,39.209933,3.8],[9.12388,39.209958,3.8],[9.123917,39.210347,3.0],[9.123926,39.210455,3.0],[9.123361,39.210481,3.0],[9.123926,39.210455,3.0],[9.123922,39.210412,3.0],[9.123926,39.210455,3.0],[9.123953,39.210803,3.0],[9.124483,39.210779,4.2],[9.124565,39.210777,5.2],[9.124559,39.210679,5.0],[9.124698,39.210674,6.5],[9.124765,39.210672,7.0],[9.124775,39.210861,6.8],[9.124716,39.210864,6.8],[9.124572,39.210871,5.2],[9.124591,39.211125,5.0],[9.124508,39.211127,4.2],[9.123976,39.21115,3.0],[9.123984,39.211281,3.0],[9.124462,39.211263,4.0],[9.123984,39.211281,3.0],[9.123416,39.211301,3.2],[9.123409,39.211175,3.0],[9.12331,39.211179,3.0],[9.123302,39.21118,3.0],[9.123275,39.210834,3.0]],"waypoints_brouter":[[9.123275,39.210834],[9.123275,39.210834],[9.123615,39.209976],[9.123361,39.210481],[9.123923,39.210413],[9.123926,39.210455],[9.123953,39.210803],[9.123953,39.210803],[9.124765,39.210672],[9.124462,39.211263],[9.123311,39.21118],[9.123275,39.210834]],"stops":[{"step":0,"key":"Ingresso","label":"Ingresso Piazza Cimitero","sector":"Piazza Cimitero / Viale Cimitero","track":0,"scheda_id":null,"lat":39.210834,"lon":9.123275,"snap_lat":39.210834,"snap_lon":9.123275},{"step":1,"key":"T1_Efisino_Devoto","label":"Efisino Devoto (G. Sartorio)","sector":"Vecchio Camposanto Ovest","track":1,"scheda_id":"b00014","lat":39.210794,"lon":9.123309,"snap_lat":39.210834,"snap_lon":9.123275},{"step":2,"key":"EX_Patrizio_Gennari","label":"Patrizio Gennari (Orto Botanico)","sector":"Colombario Sud Campo San Bardilio","track":null,"scheda_id":"b00017","lat":39.210041,"lon":9.123608,"snap_lat":39.209976,"snap_lon":9.123615},{"step":3,"key":"T4_Giuseppe_Todde","label":"Giuseppe Todde (Arcate di lusso)","sector":"Campo San Bardilio — Arcate di lusso","track":4,"scheda_id":"b00049","lat":39.210453,"lon":9.123389,"snap_lat":39.210481,"snap_lon":9.123361},{"step":4,"key":"T4_Ottone_Bacaredda","label":"Ottone Bacaredda (Sindaco)","sector":"Campo San Bardilio — Arcate di lusso","track":4,"scheda_id":"b00002","lat":39.210395,"lon":9.124082,"snap_lat":39.210413,"snap_lon":9.123923},{"step":5,"key":"T3_Amina_Jenny_Nurchis","label":"Cappella Nurchis: Amina e Jenny","sector":"Vecchio Camposanto Sud","track":3,"scheda_id":"b00031","lat":39.210471,"lon":9.123799,"snap_lat":39.210455,"snap_lon":9.123926},{"step":6,"key":"EX_Serpieri","label":"Enrico Serpieri (S. Galavotti)","sector":"Viale Centrale Vecchio Camposanto","track":null,"scheda_id":"b00042","lat":39.210848,"lon":9.12417,"snap_lat":39.210803,"snap_lon":9.123953},{"step":7,"key":"T2_Cappai_Arnoux","label":"Elisabetta Cappai Arnoux (1834)","sector":"Vecchio Camposanto — 4° Quadrato","track":2,"scheda_id":"b00005","lat":39.210758,"lon":9.123671,"snap_lat":39.210803,"snap_lon":9.123953},{"step":8,"key":"T11_Giovanni_Spano","label":"Giovanni Spano (Sarcofago romano)","sector":"Retro Cappella Centrale","track":11,"scheda_id":"b00046","lat":39.210765,"lon":9.124765,"snap_lat":39.210672,"snap_lon":9.124765},{"step":9,"key":"T11_Mario_De_Candia","label":"Mario De Candia (Tenore)","sector":"Vecchio Camposanto Nord","track":11,"scheda_id":"b00028","lat":39.211178,"lon":9.124344,"snap_lat":39.211263,"snap_lon":9.124462},{"step":10,"key":"T1_Josias_Pernis","label":"Cappella Josias Pernis (G. Sartorio)","sector":"Vecchio Camposanto Nord-Ovest","track":1,"scheda_id":"b00034","lat":39.211148,"lon":9.123344,"snap_lat":39.21118,"snap_lon":9.123311}]}};
+const MONUMENTS = [{"id":"b00001","title":"Ciarella Giuseppina Ara","dates":"1844–1869","role":"Monumento realizzato da Agostino Allegro","lat":39.210943,"lon":9.123424,"url":"https://www.cimiterobonaria.it/scheda/b00001/","track":null},{"id":"b00002","title":"Ottone Bacaredda","dates":"1849–1921","role":"Sindaco di Cagliari","lat":39.210395,"lon":9.124082,"url":"https://www.cimiterobonaria.it/scheda/b00002/","track":4},{"id":"b00003","title":"Ciarella Maria Anna Barrago","dates":"1839–1874","role":"Monumento realizzato da Giovanni Battista Villa","lat":39.210471,"lon":9.124063,"url":"https://www.cimiterobonaria.it/scheda/b00003/","track":null},{"id":"b00004","title":"Ludovico Baille","dates":"1764–1839","role":"Storico","lat":39.210426,"lon":9.124387,"url":"https://www.cimiterobonaria.it/scheda/b00004/","track":null},{"id":"b00005","title":"Arnoux Elisabetta Cappai","dates":"1780–1834","role":"Monumento più antico conservato in cimitero","lat":39.210758,"lon":9.123671,"url":"https://www.cimiterobonaria.it/scheda/b00005/","track":2},{"id":"b00006","title":"Amsicora Capra","dates":"1864–1930","role":"Imprenditore","lat":39.210336,"lon":9.124432,"url":"https://www.cimiterobonaria.it/scheda/b00006/","track":null},{"id":"b00007","title":"Eulalia Cheirasco Loy","dates":"1845–1892","role":"Monumento realizzato da Cosimo Fadda","lat":39.211133,"lon":9.123821,"url":"https://www.cimiterobonaria.it/scheda/b00007/","track":null},{"id":"b00008","title":"Gaetano Cima","dates":"1805–1878","role":"Architetto","lat":39.210676,"lon":9.125372,"url":"https://www.cimiterobonaria.it/scheda/b00008/","track":8},{"id":"b00009","title":"Mundula Teresa Crespellani Luigi","dates":"","role":"Luigi Crespellani sindaco di Cagliari","lat":39.211734,"lon":9.125168,"url":"https://www.cimiterobonaria.it/scheda/b00009/","track":null},{"id":"b00010","title":"Warzèe Francesca Crobu","dates":"1856–1893","role":"Monumento realizzato da Giuseppe Sartorio","lat":39.210222,"lon":9.124956,"url":"https://www.cimiterobonaria.it/scheda/b00010/","track":7},{"id":"b00011","title":"Francesco Cugia","dates":"1830–1885","role":"Eroe di guerra, monumento realizzato da Tito Sarrocchi","lat":39.211189,"lon":9.124436,"url":"https://www.cimiterobonaria.it/scheda/b00011/","track":null},{"id":"b00012","title":"Benvenuto Fra Lorenzo Pinna","dates":"1919–2016","role":"Al secolo Benvenuto Pinna, religioso cappuccino","lat":39.211334,"lon":9.125946,"url":"https://www.cimiterobonaria.it/scheda/b00012/","track":null},{"id":"b00013","title":"Onnis Salvatore Devoto Caterina","dates":"1852–1894","role":"Monumento realizzato da Giuseppe Sartorio","lat":39.210225,"lon":9.125854,"url":"https://www.cimiterobonaria.it/scheda/b00013/","track":9},{"id":"b00014","title":"Efisino Devoto","dates":"1884–1887","role":"Monumento realizzato da Giuseppe Sartorio","lat":39.210794,"lon":9.123309,"url":"https://www.cimiterobonaria.it/scheda/b00014/","track":1},{"id":"b00015","title":"Camille Victor Fevrier","dates":"1815–1886","role":"Monumento realizzato da Giuseppe Sartorio","lat":39.210526,"lon":9.123398,"url":"https://www.cimiterobonaria.it/scheda/b00015/","track":null},{"id":"b00016","title":"Gianni Garau","dates":"1917–1941","role":"Medaglia d'oro al valor militare alla memoria","lat":39.210939,"lon":9.12333,"url":"https://www.cimiterobonaria.it/scheda/b00016/","track":null},{"id":"b00017","title":"Patrizio Gennari","dates":"1820–1897","role":"Accademico e patriota","lat":39.210041,"lon":9.123608,"url":"https://www.cimiterobonaria.it/scheda/b00017/","track":null},{"id":"b00018","title":"Stefano Efisio Gramignano","dates":"1833–1927","role":"Dei Mille di Garibaldi","lat":39.20987,"lon":9.125272,"url":"https://www.cimiterobonaria.it/scheda/b00018/","track":null},{"id":"b00019","title":"Pietro Leo","dates":"1887–1967","role":"Sindaco di Cagliari","lat":39.21113,"lon":9.125124,"url":"https://www.cimiterobonaria.it/scheda/b00019/","track":null},{"id":"b00020","title":"Francesco Loddo Canepa","dates":"1887–1966","role":"Storico, monumento realizzato da Dino Fantini","lat":39.210519,"lon":9.125335,"url":"https://www.cimiterobonaria.it/scheda/b00020/","track":null},{"id":"b00021","title":"Domenico Lovisato","dates":"1842–1916","role":"Accademico e patriota","lat":39.210191,"lon":9.125039,"url":"https://www.cimiterobonaria.it/scheda/b00021/","track":null},{"id":"b00022","title":"Pietro Magnini","dates":"1836–1876","role":"Monumento realizzato da Giacomo Bonati","lat":39.21074,"lon":9.123883,"url":"https://www.cimiterobonaria.it/scheda/b00022/","track":null},{"id":"b00023","title":"Giovanni Marghinotti","dates":"1798–1865","role":"Pittore","lat":39.211125,"lon":9.12343,"url":"https://www.cimiterobonaria.it/scheda/b00023/","track":null},{"id":"b00024","title":"Emanuele Marongiu Nurra","dates":"1794–1866","role":"Arcivescovo di Cagliari","lat":39.210419,"lon":9.12443,"url":"https://www.cimiterobonaria.it/scheda/b00024/","track":null},{"id":"b00025","title":"Pietro Martini","dates":"1800–1866","role":"Storico","lat":39.210093,"lon":9.123465,"url":"https://www.cimiterobonaria.it/scheda/b00025/","track":null},{"id":"b00026","title":"Adolfo Mazzinghi","dates":"1833–1893","role":"Eroe di guerra","lat":39.210034,"lon":9.124524,"url":"https://www.cimiterobonaria.it/scheda/b00026/","track":null},{"id":"b00027","title":"Attilio Mereu","dates":"1895–1917","role":"Medaglia d'oro al valor militare alla memoria","lat":39.211982,"lon":9.12538,"url":"https://www.cimiterobonaria.it/scheda/b00027/","track":null},{"id":"b00028","title":"Mario De Candia","dates":"1810–1883","role":"Tenore","lat":39.211178,"lon":9.124344,"url":"https://www.cimiterobonaria.it/scheda/b00028/","track":11},{"id":"b00029","title":"Angelina Mulas","dates":"1908–1909","role":"Monumento realizzato da Giovanni Battista Troiani","lat":39.210493,"lon":9.123477,"url":"https://www.cimiterobonaria.it/scheda/b00029/","track":null},{"id":"b00030","title":"Irenaus Munatius","dates":"","role":"Cubicolo funerario familiare paleocristiano ( IV secolo d.C. )","lat":39.210016,"lon":9.124432,"url":"https://www.cimiterobonaria.it/scheda/b00030/","track":5},{"id":"b00031","title":"Amina Nurchis","dates":"1867–1884","role":"Capostipite dell'emancipazione femminile in Sardegna","lat":39.210471,"lon":9.123799,"url":"https://www.cimiterobonaria.it/scheda/b00031/","track":3},{"id":"b00032","title":"Jenny Nurchis","dates":"1865","role":"Monumento realizzato da Giuseppe Sartorio","lat":39.210466,"lon":9.123859,"url":"https://www.cimiterobonaria.it/scheda/b00032/","track":3},{"id":"b00033","title":"Francesco Pani","dates":"1830–1907","role":"Monumento realizzato da Enrico Geruggi","lat":39.210271,"lon":9.123274,"url":"https://www.cimiterobonaria.it/scheda/b00033/","track":null},{"id":"b00034","title":"Pernis Josias","dates":"1797–1895","role":"Monumento realizzato da Giuseppe Sartorio","lat":39.211148,"lon":9.123344,"url":"https://www.cimiterobonaria.it/scheda/b00034/","track":1},{"id":"b00035","title":"Alexandre Charles Perregaux","dates":"1791–1837","role":"Maresciallo di campo dell'Armèe francese, eroe di guerra","lat":39.21168,"lon":9.124339,"url":"https://www.cimiterobonaria.it/scheda/b00035/","track":null},{"id":"b00036","title":"Luigi Re Ammiraglio","dates":"1897–1966","role":"Medaglia d'oro di Vittorio Veneto, monumento realizzato da Francesco D'Aspro","lat":39.210244,"lon":9.124661,"url":"https://www.cimiterobonaria.it/scheda/b00036/","track":null},{"id":"b00037","title":"Louis Rogier","dates":"1805–1862","role":"Imprenditore, busto realizzato da Giovanni Giuseppe Albertoni","lat":39.210744,"lon":9.123976,"url":"https://www.cimiterobonaria.it/scheda/b00037/","track":null},{"id":"b00038","title":"Carlo Sanna","dates":"1859–1928","role":"Erore di guerra, monumento realizzato da Filippo Figari","lat":39.210298,"lon":9.125541,"url":"https://www.cimiterobonaria.it/scheda/b00038/","track":7},{"id":"b00039","title":"Felice Sanna Manunta","dates":"1849–1911","role":"Monumento realizzato da Francesco Ciusa","lat":39.210031,"lon":9.124709,"url":"https://www.cimiterobonaria.it/scheda/b00039/","track":6},{"id":"b00040","title":"Piero Schiavazzi","dates":"1875–1949","role":"Tenore","lat":39.209473,"lon":9.126305,"url":"https://www.cimiterobonaria.it/scheda/b00040/","track":null},{"id":"b00041","title":"Edmondo De Magistris","dates":"1873–1959","role":"Medico dei poveri","lat":39.211244,"lon":9.125854,"url":"https://www.cimiterobonaria.it/scheda/b00041/","track":9},{"id":"b00042","title":"Enrico Serpieri","dates":"1809–1872","role":"Monumento realizzato da Sisto Gallavotti","lat":39.210848,"lon":9.12417,"url":"https://www.cimiterobonaria.it/scheda/b00042/","track":null},{"id":"b00043","title":"Tarquinio Sini","dates":"1891–1943","role":"Artista","lat":39.212082,"lon":9.12465,"url":"https://www.cimiterobonaria.it/scheda/b00043/","track":10},{"id":"b00044","title":"Joseph Smith","dates":"1782–1813","role":"Diplomatico","lat":39.211291,"lon":9.124829,"url":"https://www.cimiterobonaria.it/scheda/b00044/","track":10},{"id":"b00045","title":"Margherita Sommaruga","dates":"1891–1915","role":"Monumento realizzato da Andrea Valli","lat":39.210036,"lon":9.124875,"url":"https://www.cimiterobonaria.it/scheda/b00045/","track":null},{"id":"b00046","title":"Giovanni Spano","dates":"1803–1878","role":"Archeologo","lat":39.210765,"lon":9.124765,"url":"https://www.cimiterobonaria.it/scheda/b00046/","track":11},{"id":"b00047","title":"Teresa Tambelli","dates":"1884–1964","role":"Al secolo Maria Olga, religiosa vincenziana","lat":39.210205,"lon":9.123269,"url":"https://www.cimiterobonaria.it/scheda/b00047/","track":null},{"id":"b00048","title":"Cenza Thermes","dates":"1913–2009","role":"Scrittrice","lat":39.209776,"lon":9.124916,"url":"https://www.cimiterobonaria.it/scheda/b00048/","track":null},{"id":"b00049","title":"Luigia Oppo Todde Giuseppe","dates":"1830–1897","role":"Giurista, monumento realizzato da Giuseppe Sartorio","lat":39.210453,"lon":9.123389,"url":"https://www.cimiterobonaria.it/scheda/b00049/","track":4},{"id":"b00050","title":"Maria Ugo Ortu","dates":"1888–1891","role":"Monumento realizzato da Giuseppe Sartorio","lat":39.21057,"lon":9.124529,"url":"https://www.cimiterobonaria.it/scheda/b00050/","track":null},{"id":"b00051","title":"Speranza Murru","dates":"1794–1864","role":"Nutrice della Beata Maria Cristina di Savoia","lat":39.21106,"lon":9.123994,"url":"https://www.cimiterobonaria.it/scheda/b00051/","track":null},{"id":"b00052","title":"Cesare Pintus","dates":"1901–1948","role":"Sindaco di Cagliari","lat":39.209903,"lon":9.126324,"url":"https://www.cimiterobonaria.it/scheda/b00052/","track":null},{"id":"b00053","title":"Ernesto Maria Piovella","dates":"1867–1949","role":"Arcivescovo di Cagliari","lat":39.210838,"lon":9.124596,"url":"https://www.cimiterobonaria.it/scheda/b00053/","track":null},{"id":"b00054","title":"Emanuele Ravot","dates":"1814–1900","role":"Sindaco di Cagliari","lat":39.210012,"lon":9.123701,"url":"https://www.cimiterobonaria.it/scheda/b00054/","track":null},{"id":"b00055","title":"Pasquale Umana","dates":"1830–1887","role":"Accademico e parlamentare","lat":39.210637,"lon":9.124474,"url":"https://www.cimiterobonaria.it/scheda/b00055/","track":null},{"id":"ingresso","title":"Ingresso Principale (Piazza Cimitero)","dates":"1829","role":"Inizio e fine del percorso · Area antica chiesa di San Bardilio","lat":39.2108,"lon":9.12318,"url":"https://www.cimiterobonaria.it/cimitero-di-bonaria/","track":0},{"id":"gigi_riva","title":"Gigi Riva (Cappella D'Arcais)","dates":"1944–2024","role":"Campione del Cagliari e della Nazionale · Area storica Campo Palme","lat":39.21145,"lon":9.12468,"url":"https://www.comune.cagliari.it/","track":10}];
+const TRACK_META = [{"idx":0,"title":"Introduzione: Alle porte della città dei silenzi","lat":39.2108,"lon":9.12318},{"idx":1,"title":"Efisino Devoto e la Cappella Pernis: l'universo di Giuseppe Sartorio","lat":39.210794,"lon":9.123309},{"idx":2,"title":"Elisabetta Cappai Arnoux: la pietra più antica del cimitero (1834)","lat":39.210758,"lon":9.123671},{"idx":3,"title":"La Cappella Nurchis: Amina e Jenny, due sorelle nell'Ottocento sardo","lat":39.210471,"lon":9.123799},{"idx":4,"title":"Le \"Arcate di Lusso\": Giuseppe Todde e Ottone Bacaredda","lat":39.210395,"lon":9.124082},{"idx":5,"title":"Il Cubicolo di Munazio Ireneo: 1.700 anni scavati nella roccia","lat":39.210016,"lon":9.124432},{"idx":6,"title":"Felice Sanna Manunta: l'Angelo Secessionista di Francesco Ciusa","lat":39.210031,"lon":9.124709},{"idx":7,"title":"Francesca Crobu Warzée: \"L'ultimo bacio\" su Viale Generale Carlo Sanna","lat":39.210222,"lon":9.124956},{"idx":8,"title":"Gaetano Cima e i suoi Gradoni: l'architetto nella sua creatura","lat":39.210676,"lon":9.125372},{"idx":9,"title":"La Sommità del Colle: la Cappella Onnis Devoto e \"Don Mondinu\"","lat":39.210225,"lon":9.125854},{"idx":10,"title":"L'Orto delle Palme: il Cimitero degli Acattolici, Tarquinio Sini e Gigi Riva","lat":39.211291,"lon":9.124829},{"idx":11,"title":"Il Ritorno al Cuore Antico: Giovanni Spano e Mario De Candia","lat":39.210765,"lon":9.124765}];
+
+let activeRouteKey = "route1";
+let map, routeLayer, arrowsLayer, stopsLayer, allMonumentsLayer;
+let gpsWatchId = null, gpsMarker = null, gpsCircle = null, followGPS = true;
+let autoAdvance = false, currentTrackIdx = -1;
+
+// --- Haversine distance in meters ---
+function distM(lat1, lon1, lat2, lon2) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+// --- Init Map ---
+function initMap() {
+  map = L.map('map', { zoomControl: true }).setView([39.21075, 9.12465], 17);
+
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 20, attribution: '&copy; OpenStreetMap'
+  });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 20, attribution: '&copy; Esri World Imagery'
+  });
+  const light = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 20, attribution: '&copy; OpenStreetMap &copy; CARTO'
+  });
+  osm.addTo(map);
+  L.control.layers({ 'OpenStreetMap (Sentieri)': osm, 'Satellite': sat, 'Mappa Chiara': light }, null, { position: 'topright' }).addTo(map);
+
+  routeLayer = L.layerGroup().addTo(map);
+  arrowsLayer = L.layerGroup().addTo(map);
+  allMonumentsLayer = L.layerGroup().addTo(map);
+  stopsLayer = L.layerGroup().addTo(map);
+
+  renderAllMonuments();
+  renderRouteTabs();
+  selectRoute('route1');
+}
+
+function renderRouteTabs() {
+  const box = document.getElementById('routeTabs');
+  box.innerHTML = '';
+  Object.entries(ROUTES).forEach(([key, r]) => {
+    const btn = document.createElement('button');
+    btn.className = 'route-tab' + (key === activeRouteKey ? ' active' : '');
+    btn.style.setProperty('--route-color', r.color);
+    btn.onclick = () => selectRoute(key);
+    btn.innerHTML = `
+      <div class="rt-title"><span class="dot" style="background:${r.color}"></span>${r.name}</div>
+      <div class="rt-stats">📏 ${r.length_m} m · ⛰️ +${r.ascend_m} m · 🔁 ${r.overlap_pct}% sovrapp. · 🏛️ ${r.seen_count}/55 monumenti</div>
+    `;
+    box.appendChild(btn);
+  });
+}
+
+function renderAllMonuments() {
+  allMonumentsLayer.clearLayers();
+  MONUMENTS.forEach(m => {
+    if (m.id === 'ingresso') return;
+    const isSpecial = m.id === 'gigi_riva';
+    const marker = L.circleMarker([m.lat, m.lon], {
+      radius: isSpecial ? 7 : 4.5,
+      color: isSpecial ? '#b71c1c' : '#6d5d4b',
+      weight: isSpecial ? 2 : 1.2,
+      fillColor: isSpecial ? '#ffeb3b' : '#d8b98a',
+      fillOpacity: 0.88
+    });
+    const audioBtn = (m.track !== null && m.track !== undefined)
+      ? `<button class="primary" onclick="playTrackFromMap(${m.track})">▶ Ascolta Traccia ${m.track}</button>` : '';
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}`;
+    marker.bindPopup(`
+      <div class="popup-box">
+        <h3>${m.title}</h3>
+        <p>${m.dates ? m.dates + ' · ' : ''}${m.role || ''}</p>
+        <div class="popup-actions">
+          ${audioBtn}
+          <a href="${m.url}" target="_blank" rel="noopener">Scheda</a>
+          <a href="${mapsUrl}" target="_blank" rel="noopener">Maps</a>
+        </div>
+      </div>
+    `);
+    marker.addTo(allMonumentsLayer);
+  });
+}
+
+function toggleAllMonuments(show) {
+  if (show) allMonumentsLayer.addTo(map);
+  else map.removeLayer(allMonumentsLayer);
+}
+
+function drawDirectionArrows(latlngs, color) {
+  arrowsLayer.clearLayers();
+  let acc = 0;
+  const interval = 72; // meters between arrows
+  for (let i = 1; i < latlngs.length; i++) {
+    const p1 = latlngs[i-1], p2 = latlngs[i];
+    const seg = distM(p1[0], p1[1], p2[0], p2[1]);
+    acc += seg;
+    if (acc >= interval && seg > 3) {
+      acc = 0;
+      const midLat = (p1[0] + p2[0]) / 2;
+      const midLon = (p1[1] + p2[1]) / 2;
+      const angle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="transform:rotate(${angle - 90}deg);color:${color};font-size:15px;font-weight:900;text-shadow:0 0 3px #fff,0 0 3px #fff;line-height:1">➤</div>`,
+        iconSize: [14, 14], iconAnchor: [7, 7]
+      });
+      L.marker([midLat, midLon], { icon, interactive: false }).addTo(arrowsLayer);
+    }
   }
+}
+
+function drawElevationProfile(coords, color) {
+  const svg = document.getElementById('elevSvg');
+  if (!coords || coords.length < 2) { svg.innerHTML = ''; return; }
+  let cumDist = [0];
+  for (let i = 1; i < coords.length; i++) {
+    cumDist.push(cumDist[i-1] + distM(coords[i-1][1], coords[i-1][0], coords[i][1], coords[i][0]));
+  }
+  const totalD = cumDist[cumDist.length - 1] || 1;
+  const elevs = coords.map(c => c[2] || 0);
+  const minE = Math.min(...elevs), maxE = Math.max(...elevs);
+  const spanE = Math.max(maxE - minE, 6);
+  const W = 400, H = 46, pad = 4;
+  const pts = coords.map((c, i) => {
+    const x = (cumDist[i] / totalD) * W;
+    const y = H - pad - ((elevs[i] - minE) / spanE) * (H - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const area = `0,${H} ` + pts.join(' ') + ` ${W},${H}`;
+  svg.innerHTML = `
+    <polygon points="${area}" fill="${color}" fill-opacity="0.16" />
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2" />
+  `;
+  document.getElementById('elevLabel').textContent = `Altitudine BRouter: ${Math.round(minE)}–${Math.round(maxE)} m s.l.m.`;
+}
+
+function selectRoute(key) {
+  activeRouteKey = key;
+  renderRouteTabs();
+  const r = ROUTES[key];
+  routeLayer.clearLayers();
+  stopsLayer.clearLayers();
+
+  const latlngs = r.coordinates.map(c => [c[1], c[0]]);
+  // White casing + colored track
+  L.polyline(latlngs, { color: '#ffffff', weight: 8, opacity: 0.85, lineJoin: 'round' }).addTo(routeLayer);
+  const mainLine = L.polyline(latlngs, { color: r.color, weight: 4.5, opacity: 0.95, lineJoin: 'round' }).addTo(routeLayer);
+  drawDirectionArrows(latlngs, r.color);
+  drawElevationProfile(r.coordinates, r.color);
+
+  // Numbered markers in walking order
+  r.stops.forEach((s, idx) => {
+    const isStart = idx === 0;
+    const hasAudio = s.track !== null && s.track !== undefined;
+    const cls = isStart ? 'num-marker start' : (hasAudio ? 'num-marker' : 'num-marker no-audio');
+    const bgStyle = isStart ? '' : (hasAudio ? `background:${r.color};` : '');
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="${cls}" style="${bgStyle}">${isStart ? '★' : idx}</div>`,
+      iconSize: isStart ? [30, 30] : [26, 26],
+      iconAnchor: isStart ? [15, 15] : [13, 13]
+    });
+    const m = L.marker([s.lat, s.lon], { icon, zIndexOffset: isStart ? 500 : (hasAudio ? 300 : 150) });
+    const audioBtn = hasAudio ? `<button class="primary" onclick="playTrackFromMap(${s.track})">▶ Ascolta Traccia ${s.track}</button>` : '';
+    const schedaLink = s.scheda_id ? `<a href="https://www.cimiterobonaria.it/scheda/${s.scheda_id}/" target="_blank" rel="noopener">Scheda</a>` : '';
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+    m.bindPopup(`
+      <div class="popup-box">
+        <h3>${isStart ? 'Partenza / Arrivo' : 'Passo ' + idx} — ${s.label}</h3>
+        <p>${s.sector}${hasAudio ? ' · 🎧 Traccia Audio ' + s.track : ''}</p>
+        <div class="popup-actions">
+          ${audioBtn}
+          ${schedaLink}
+          <a href="${mapsUrl}" target="_blank" rel="noopener">Maps</a>
+        </div>
+      </div>
+    `);
+    m.addTo(stopsLayer);
+  });
+
+  document.getElementById('routeDesc').innerHTML = `<strong>${r.name}</strong> (${r.est_min} · profilo BRouter <code>${r.profile}</code>): ${r.desc}`;
+  map.fitBounds(mainLine.getBounds(), { padding: [26, 26] });
+  applyCardOrder();
+}
+
+// --- Live BRouter Recalculation ---
+async function recalcBRouterLive() {
+  const r = ROUTES[activeRouteKey];
+  const btn = document.getElementById('recalcBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ BRouter…';
+  try {
+    const lonlats = r.waypoints_brouter.map(w => `${w[0]},${w[1]}`).join('|');
+    const url = `https://brouter.de/brouter?lonlats=${encodeURIComponent(lonlats)}&profile=${r.profile}&alternativeidx=0&format=geojson`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const gj = await res.json();
+    const feat = gj.features[0];
+    r.coordinates = feat.geometry.coordinates;
+    r.length_m = parseInt(feat.properties['track-length'] || r.length_m, 10);
+    r.ascend_m = parseInt(feat.properties['filtered ascend'] || r.ascend_m, 10);
+    selectRoute(activeRouteKey);
+    document.getElementById('status').textContent = `Percorso ricalcolato live via BRouter (${r.length_m} m)`;
+  } catch (e) {
+    alert('Impossibile contattare brouter.de al momento (' + e.message + '). Rimane attivo il tracciato BRouter pre-calcolato.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 Ricalcola BRouter';
+  }
+}
+
+// --- Export GPX from BRouter track ---
+function downloadGPX() {
+  const r = ROUTES[activeRouteKey];
+  const trkpts = r.coordinates.map(c => `      <trkpt lat="${c[1]}" lon="${c[0]}"><ele>${c[2] || 0}</ele></trkpt>`).join('\n');
+  const wpts = r.stops.map((s, i) => `  <wpt lat="${s.lat}" lon="${s.lon}"><name>${i}. ${s.label.replace(/&/g,'&amp;')}</name></wpt>`).join('\n');
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Audioguida Bonaria (BRouter)">\n${wpts}\n  <trk><name>${r.name}</name><trkseg>\n${trkpts}\n  </trkseg></trk>\n</gpx>`;
+  const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Bonaria_${activeRouteKey}_BRouter.gpx`;
+  a.click();
+}
+
+// --- Real-Time GPS Positioning ---
+function toggleGPS() {
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    if (gpsMarker) { map.removeLayer(gpsMarker); gpsMarker = null; }
+    if (gpsCircle) { map.removeLayer(gpsCircle); gpsCircle = null; }
+    document.getElementById('gpsBtn').textContent = '📍 Attiva GPS';
+    document.getElementById('gpsBtn').classList.remove('on');
+    document.getElementById('followBtn').style.display = 'none';
+    document.getElementById('gpsBar').className = 'gps-bar';
+    return;
+  }
+  if (!('geolocation' in navigator)) {
+    showGpsError('Geolocalizzazione GPS non supportata da questo browser.');
+    return;
+  }
+  document.getElementById('gpsBtn').textContent = '⏹ Disattiva GPS';
+  document.getElementById('gpsBtn').classList.add('on');
+  document.getElementById('followBtn').style.display = 'inline-flex';
+  const bar = document.getElementById('gpsBar');
+  bar.className = 'gps-bar show';
+  document.getElementById('gpsInfo').textContent = 'Acquisizione posizione GPS in corso…';
+  document.getElementById('gpsAction').innerHTML = '';
+
+  gpsWatchId = navigator.geolocation.watchPosition(onGpsUpdate, onGpsErr, {
+    enableHighAccuracy: true, maximumAge: 3000, timeout: 15000
+  });
+}
+
+function toggleFollow() {
+  followGPS = !followGPS;
+  document.getElementById('followBtn').textContent = followGPS ? '🎯 Segui posizione' : '🧭 Mappa libera';
+  if (followGPS && gpsMarker) map.panTo(gpsMarker.getLatLng());
+}
+
+function onGpsUpdate(pos) {
+  const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+  if (!gpsMarker) {
+    const icon = L.divIcon({ className: '', html: '<div class="gps-pulse"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+    gpsMarker = L.marker([lat, lon], { icon, zIndexOffset: 1000 }).addTo(map);
+    gpsCircle = L.circle([lat, lon], { radius: accuracy, color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: 0.14 }).addTo(map);
+  } else {
+    gpsMarker.setLatLng([lat, lon]);
+    gpsCircle.setLatLng([lat, lon]).setRadius(accuracy);
+  }
+  if (followGPS) map.panTo([lat, lon]);
+
+  // Nearest monument & nearest audio stop
+  let nearStop = null, nearDist = 1e9;
+  ROUTES[activeRouteKey].stops.forEach(s => {
+    const d = distM(lat, lon, s.lat, s.lon);
+    if (d < nearDist) { nearDist = d; nearStop = s; }
+  });
+  const bar = document.getElementById('gpsBar');
+  const dStr = nearDist < 1000 ? `${Math.round(nearDist)} m` : `${(nearDist/1000).toFixed(2)} km`;
+  bar.className = 'gps-bar show' + (nearDist <= 25 ? ' near' : '');
+  document.getElementById('gpsInfo').innerHTML = `<strong>📍 GPS attivo</strong> (±${Math.round(accuracy)} m) · Tappa più vicina: <strong>${nearStop.label}</strong> a <strong>${dStr}</strong>`;
+  if (nearStop.track !== null && nearStop.track !== undefined) {
+    document.getElementById('gpsAction').innerHTML = `<button class="btn btn-play" onclick="playTrackFromMap(${nearStop.track})">▶ Ascolta Traccia ${nearStop.track}</button>`;
+  } else {
+    document.getElementById('gpsAction').innerHTML = '';
+  }
+}
+
+function onGpsErr(err) {
+  const msgs = {
+    1: 'Permesso GPS negato: abilita la posizione per questo sito nelle impostazioni del browser.',
+    2: 'Posizione GPS non disponibile al momento (verifica di essere all\'aperto).',
+    3: 'Timeout GPS: riprova tra qualche secondo.'
+  };
+  showGpsError(msgs[err.code] || ('Errore GPS: ' + err.message));
+}
+
+function showGpsError(msg) {
+  const bar = document.getElementById('gpsBar');
+  bar.className = 'gps-bar show err';
+  document.getElementById('gpsInfo').textContent = '⚠️ ' + msg;
+  document.getElementById('gpsAction').innerHTML = '';
+}
+
+// --- Audio & Card Ordering Sync ---
+function getOrderedTrackIndices() {
+  const mode = document.getElementById('sortMode').value;
+  if (mode === 'numeric') return TRACK_META.map(t => t.idx);
+  const seen = new Set();
+  const seq = [];
+  ROUTES[activeRouteKey].stops.forEach(s => {
+    if (s.track !== null && s.track !== undefined && !seen.has(s.track)) {
+      seen.add(s.track);
+      seq.push(s.track);
+    }
+  });
+  TRACK_META.forEach(t => { if (!seen.has(t.idx)) seq.push(t.idx); });
+  return seq;
+}
+
+function applyCardOrder() {
+  const container = document.getElementById('cardsContainer');
+  const seq = getOrderedTrackIndices();
+  // Map track -> first route step number
+  const firstStep = {};
+  ROUTES[activeRouteKey].stops.forEach((s, i) => {
+    if (s.track !== null && s.track !== undefined && !(s.track in firstStep)) firstStep[s.track] = i;
+  });
+  seq.forEach(idx => {
+    const card = document.getElementById('track-card-' + idx);
+    container.appendChild(card);
+    const pill = document.getElementById('step-pill-' + idx);
+    if (idx in firstStep) {
+      pill.textContent = firstStep[idx] === 0 ? '★ Partenza / Arrivo' : `Passo ${firstStep[idx]} nel percorso`;
+      pill.classList.add('visible');
+    } else {
+      pill.textContent = 'Fuori da questo percorso';
+      pill.classList.add('visible');
+    }
+  });
+}
+
+const audios = Array.from(document.querySelectorAll('audio'));
+
+function setActiveCard(idx) {
+  document.querySelectorAll('.card').forEach(el => el.classList.toggle('active', Number(el.dataset.track) === idx));
+}
+
+function focusTrackOnMap(idx) {
+  const t = TRACK_META[idx];
+  followGPS = false;
+  if (document.getElementById('followBtn').style.display !== 'none') {
+    document.getElementById('followBtn').textContent = '🧭 Mappa libera';
+  }
+  map.setView([t.lat, t.lon], 19, { animate: true });
+  document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function playTrackFromMap(idx) {
+  const audio = document.getElementById('audio-' + idx);
+  audio.play();
+  document.getElementById('track-card-' + idx).scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function setSpeed(val) {
@@ -298,38 +796,51 @@ function setSpeed(val) {
 audios.forEach((audio, idx) => {
   audio.addEventListener('play', () => {
     audios.forEach((other, j) => { if (j !== idx && !other.paused) other.pause(); });
-    currentIdx = idx;
-    setActive(idx);
-    document.getElementById('status').textContent = 'In riproduzione: Tappa ' + idx;
+    currentTrackIdx = idx;
+    setActiveCard(idx);
+    document.getElementById('status').textContent = 'In riproduzione: Traccia ' + idx;
+    if (!gpsWatchId) {
+      const t = TRACK_META[idx];
+      map.panTo([t.lat, t.lon]);
+    }
   });
   audio.addEventListener('pause', () => {
-    if (currentIdx === idx && !audio.ended) {
-      document.getElementById('status').textContent = 'In pausa (Tappa ' + idx + ')';
+    if (currentTrackIdx === idx && !audio.ended) {
+      document.getElementById('status').textContent = 'In pausa (Traccia ' + idx + ')';
     }
   });
   audio.addEventListener('ended', () => {
-    if (autoAdvance && idx + 1 < audios.length) {
-      audios[idx + 1].currentTime = 0;
-      audios[idx + 1].play();
-    } else {
-      document.getElementById('status').textContent = 'Tappa ' + idx + ' completata';
+    if (autoAdvance) {
+      const seq = getOrderedTrackIndices();
+      const pos = seq.indexOf(idx);
+      if (pos >= 0 && pos + 1 < seq.length) {
+        const nextIdx = seq[pos + 1];
+        const nextAudio = document.getElementById('audio-' + nextIdx);
+        nextAudio.currentTime = 0;
+        nextAudio.play();
+        return;
+      }
     }
+    document.getElementById('status').textContent = 'Traccia ' + idx + ' completata';
   });
 });
 
 function playSequential() {
   autoAdvance = true;
-  const start = currentIdx >= 0 ? currentIdx : 0;
-  audios[start].play();
+  const seq = getOrderedTrackIndices();
+  const start = currentTrackIdx >= 0 ? currentTrackIdx : seq[0];
+  document.getElementById('audio-' + start).play();
 }
 
 function stopAll() {
   autoAdvance = false;
   audios.forEach(a => { a.pause(); a.currentTime = 0; });
-  currentIdx = -1;
-  setActive(-1);
+  currentTrackIdx = -1;
+  setActiveCard(-1);
   document.getElementById('status').textContent = 'Fermo';
 }
+
+window.addEventListener('DOMContentLoaded', initMap);
 </script>
 </body>
 </html>
