@@ -9,13 +9,13 @@
 
 ## Mappa Interattiva Leaflet, Percorsi BRouter & GPS Live
 
-La web-app pubblicata su **GitHub Pages** ([tepepaz.github.io/audioguida-cimitero-bonaria](https://tepepaz.github.io/audioguida-cimitero-bonaria/)) integra una **mappa interattiva Leaflet** (OpenStreetMap / Satellite / Mappa Chiara) con **posizionamento GPS in tempo reale**, **rilevamento automatico della tappa più vicina**, **profilo altimetrico**, **export GPX**, tutti i **55 monumenti ufficiali** cliccabili e **3 percorsi calcolati con [BRouter](https://brouter.de/)** sui viali reali del cimitero, ottimizzati matematicamente per massimizzare ciò che si vede evitando sovrapposizioni:
+La web-app pubblicata su **GitHub Pages** ([tepepaz.github.io/audioguida-cimitero-bonaria](https://tepepaz.github.io/audioguida-cimitero-bonaria/)) integra una **mappa interattiva Leaflet** (OpenStreetMap / Satellite / Mappa Chiara) con **posizionamento GPS in tempo reale**, **rilevamento automatico della tappa più vicina**, **profilo altimetrico**, **export GPX**, tutti i **55 monumenti ufficiali** cliccabili (più i *Proiettili in pietra* del 1324, il *Cubicolo di Giona* e la Cappella D'Arcais di *Gigi Riva*) e **3 percorsi calcolati con [BRouter](https://brouter.de/)** con partenza e rientro dal varco reale su **Viale Bonaria** (`39.209771, 9.124120`):
 
-| Percorso (BRouter) | Distanza | Dislivello | Tratti ripetuti | Monumenti entro 22 m | Profilo BRouter |
+| Percorso (BRouter) | Distanza | Dislivello | Sovrapposizioni | Monumenti entro 22 m | Profilo BRouter |
 | :--- | :-: | :-: | :-: | :-: | :-: |
-| **1. Anello Audioguida (12 Tracce)** | **1.146 m** | **+42 m** | **0,0%** *(0 m!)* | **41 / 55** | `hiking-beta` |
-| **2. Gran Tour «Vedi Tutto»** | **1.739 m** | **+46 m** | **0,2%** *(4 m)* | **51 / 55** | `hiking-beta` |
-| **3. Accessibile (Senza Scalinate)** | **762 m** | **+4 m** | **6,1%** | **28 / 55** | `trekking` |
+| **1. Anello Audioguida (12 Tracce)** | **1.178 m** | **+40 m** | **0 m interni** *(1,6% solo varco)* | **39 / 55** | `hiking-beta` |
+| **2. Gran Tour «Vedi Tutto»** | **1.769 m** | **+43 m** | **0 m interni** *(1,1% solo varco)* | **51 / 55** | `hiking-beta` |
+| **3. Accessibile (Senza Scalinate)** | **830 m** | **+3 m** | **9,0%** | **34 / 55** | `trekking` |
 
 I tracciati GeoJSON pre-calcolati con BRouter e il catalogo completo dei monumenti sono disponibili in [`data/routes_brouter.json`](data/routes_brouter.json) e [`data/monuments_55.json`](data/monuments_55.json); direttamente dall'app è inoltre possibile ricalcolare i percorsi live tramite BRouter o scaricare il file `.gpx`.
 
@@ -41,7 +41,7 @@ Il sito ufficiale ([cimiterobonaria.it](https://www.cimiterobonaria.it/)) è un 
 
 | Voce | Dettaglio |
 | :--- | :--- |
-| **Indirizzo (Ingresso principale)** | Piazza Cimitero / Viale Cimitero, 09100 Cagliari (ingresso secondario sul retro da Via Ravenna, lato Basilica di Bonaria) |
+| **Indirizzo (Ingresso principale)** | **Viale Bonaria** (varco accanto ai *Proiettili in pietra* del 1324, [39.20977, 9.12412](https://www.google.com/maps/search/?api=1&query=39.209771,9.124120), lato Piazza Cimitero / Viale Cimitero; ingresso secondario sul retro da Via Ravenna, lato Basilica di Bonaria) |
 | **Orari ordinari** | **Mercoledì, Sabato, Domenica:** 08:00 – 13:00 · **Giovedì:** 14:30 – 17:30 (ora solare) / 14:30 – 18:00 (ora legale) · **Lunedì, Martedì, Venerdì:** Chiuso *(ultimo ingresso 15 minuti prima della chiusura; verificare aperture straordinarie sul sito del Comune o chiamando lo 070 300205)* |
 | **Come arrivare (CTM Cagliari)** | Linee bus **5, 6, 7, 30, 31, 5-11, 30-R** (fermate lungo Viale Bonaria / Viale Cimitero) |
 | **Lunghezza e durata del percorso** | **~1,1 km** (anello con salita graduale fino alla sommità del colle) · **95–110 minuti** (di cui ~27 minuti di ascolto audio complessivo) |
@@ -54,7 +54,7 @@ Il sito ufficiale ([cimiterobonaria.it](https://www.cimiterobonaria.it/)) è un 
 
 ```mermaid
 flowchart TD
-    T0["0. Ingresso Piazza Cimitero<br/>(Origini 1829 e San Bardilio)"]
+    T0["0. Ingresso Viale Bonaria<br/>(Proiettili in pietra 1324 e Origini 1829)"]
     T1["1. Efisino Devoto & Cappella Pernis<br/>(Vecchio Camposanto - Muro Ovest)"]
     T2["2. Elisabetta Cappai Arnoux<br/>(La lapide più antica, 1834)"]
     T3["3. Cappella Nurchis: Amina & Jenny<br/>(Margine Sud Vecchio Camposanto)"]
@@ -74,7 +74,7 @@ flowchart TD
 
 | # | Tappa | Settore | Coordinate GPS (Google Maps) | Scheda Ufficiale | Audio |
 | :-: | :--- | :--- | :--- | :--- | :-: |
-| **0** | **Ingresso e Genesi del Camposanto** | Piazza Cimitero | [39.21080, 9.12315](https://www.google.com/maps/search/?api=1&query=39.21080,9.12315) | [Storia](https://www.cimiterobonaria.it/cimitero-di-bonaria/) | ~2'00" |
+| **0** | **Ingresso Viale Bonaria e Genesi del Camposanto** | Viale Bonaria (Proiettili in pietra) | [39.20977, 9.12412](https://www.google.com/maps/search/?api=1&query=39.209771,9.124120) | [Storia](https://www.cimiterobonaria.it/cimitero-di-bonaria/) | ~2'15" |
 | **1** | **Efisino Devoto e Cappella Pernis** *(G. Sartorio)* | Vecchio Camposanto (Ovest) | [39.21079, 9.12331](https://www.google.com/maps/search/?api=1&query=39.210794,9.123309) | [b00014](https://www.cimiterobonaria.it/scheda/b00014/) · [b00034](https://www.cimiterobonaria.it/scheda/b00034/) | ~2'45" |
 | **2** | **Elisabetta Cappai Arnoux** *(1834)* | Vecchio Camposanto (4° Quadr.) | [39.21076, 9.12367](https://www.google.com/maps/search/?api=1&query=39.210758,9.123671) | [b00005](https://www.cimiterobonaria.it/scheda/b00005/) | ~2'00" |
 | **3** | **Amina e Jenny Nurchis** *(Celi & Sartorio)* | Vecchio Camposanto (Sud) | [39.21047, 9.12380](https://www.google.com/maps/search/?api=1&query=39.210471,9.123799) | [b00031](https://www.cimiterobonaria.it/scheda/b00031/) · [b00032](https://www.cimiterobonaria.it/scheda/b00032/) | ~2'30" |
@@ -97,17 +97,17 @@ flowchart TD
 ---
 
 ### Traccia 0 — Introduzione: Alle porte della città dei silenzi
-* **Posizione:** Ingresso principale di Piazza Cimitero / Viale Cimitero ([Apri in Maps](https://www.google.com/maps/search/?api=1&query=39.21080,9.12315))
-* **Durata audio stimata:** ~2 minuti · **Tono:** evocativo, posato, introduttivo
+* **Posizione:** Ingresso principale su Viale Bonaria, accanto ai *Proiettili in pietra* del 1324 ([Apri in Maps](https://www.google.com/maps/search/?api=1&query=39.209771,9.124120))
+* **Durata audio stimata:** ~2 minuti e 15 secondi · **Tono:** evocativo, posato, introduttivo
 
 #### 🎧 Descrizione Audio
-> Benvenuti al Cimitero Monumentale di Bonaria, uno dei luoghi più intensi, luminosi e sorprendenti di Cagliari. Prima ancora di varcare il cancello, fermatevi un istante ad ascoltare il contrasto intorno a voi: alle vostre spalle corre il traffico di Viale Bonaria; davanti a voi si arrampica sulla pietra calcarea bianca un giardino di cipressi, palme, marmi e memorie che custodisce più di due millenni di storia.
+> Benvenuti al Cimitero Monumentale di Bonaria, uno dei luoghi più intensi, luminosi e sorprendenti di Cagliari. Prima ancora di varcare l'ingresso lungo Viale Bonaria, date uno sguardo proprio accanto al cancello: noterete alcune caratteristiche sfere di pietra. Sono antichi **proiettili in pietra** scagliati dalle truppe aragonesi dell'Infante Alfonso durante il celebre assedio ai Pisani del 1324, quando l'esercito si accampò sul colle di Bonaria per bombardare Castello e Villanova.
 >
-> Proprio dove ora poggiano i vostri piedi, fino ai primi decenni del Novecento, sorgeva una chiesetta romanico-pisana del XII secolo: Santa Maria de Portu Gruttis, nota ai cagliaritani come San Bardilio. Quel nome medievale — *Portu Gruttis*, "il porto delle grotte" — era un indizio prezioso: questo colle era traforato da centinaia di camere funerarie puniche, romane e paleocristiane. Quando nel 1816 una terribile epidemia colpì una Cagliari di appena dodicimila abitanti, uccidendo quasi seicento persone in quattro mesi, l'antica usanza di seppellire i morti nelle chiese cittadine divenne insostenibile.
+> Fermatevi un istante ad ascoltare il contrasto intorno a voi: alle vostre spalle scorre Viale Bonaria; davanti a voi si arrampica sulla pietra calcarea bianca un giardino di cipressi, palme, marmi e memorie che custodisce più di due millenni di storia. Proprio nell'area verso Piazza Cimitero, fino ai primi decenni del Novecento, sorgeva una chiesetta romanico-pisana del XII secolo: Santa Maria de Portu Gruttis, nota ai cagliaritani come San Bardilio. Quel nome medievale — *Portu Gruttis*, "il porto delle grotte" — era un indizio prezioso: questo colle era traforato da centinaia di camere funerarie puniche, romane e paleocristiane, come i cubicoli che vedrete a pochi passi da questo stesso ingresso.
 >
-> Sull'onda dell'editto napoleonico di Saint-Cloud, le autorità decisero di costruire un camposanto moderno fuori dalle mura. Il progetto del nucleo originario fu affidato al capitano del Genio Militare Luigi Damiano: una pianta regolare divisa in quattro grandi quadrati. Il 28 dicembre 1828 l'arcivescovo Nicolò Navoni benedisse il recinto; quattro giorni dopo, il 1° gennaio 1829, vi fu sepolto il primo defunto, il commerciante Lorenzo Basciu.
+> Quando nel 1816 una terribile epidemia colpì una Cagliari di appena dodicimila abitanti, uccidendo quasi seicento persone in quattro mesi, l'antica usanza di seppellire i morti nelle chiese cittadine divenne insostenibile. Sull'onda dell'editto napoleonico di Saint-Cloud, il progetto del nuovo camposanto fu affidato al capitano del Genio Militare Luigi Damiano: una pianta regolare divisa in quattro grandi quadrati. Il 28 dicembre 1828 l'arcivescovo Nicolò Navoni benedisse il recinto; quattro giorni dopo, il 1° gennaio 1829, vi fu sepolto il primo defunto, il commerciante Lorenzo Basciu.
 >
-> Da allora il cimitero non smise di crescere, scalando il colle fino al 1968, quando fu chiuso alle nuove concessioni ordinarie, per poi diventare ufficialmente Cimitero Monumentale nel 2011. Oggi compiremo un anello di poco più di un chilometro: partiremo dal Vecchio Camposanto ottocentesco, incontreremo i capolavori di Giuseppe Sartorio e Francesco Ciusa, scenderemo indietro nel tempo fino al quarto secolo dopo Cristo, saliremo i celebri Gradoni di Gaetano Cima fino al panorama sulla città, e rientreremo dall'Orto delle Palme passando per le tombe di grandi cagliaritani — antichi e contemporanei. Mettetevi comodi, rallentate il passo e varcate la soglia: il viaggio comincia.
+> Da allora il cimitero non smise di crescere, scalando il colle fino al 1968, quando fu chiuso alle nuove concessioni ordinarie, per poi diventare ufficialmente Cimitero Monumentale nel 2011. Oggi compiremo un anello ottimizzato sui viali reali senza ripassare sugli stessi sentieri: incontreremo gli ipogei paleocristiani, i capolavori di Giuseppe Sartorio e Francesco Ciusa, i celebri Gradoni di Gaetano Cima fino al panorama sulla città, l'Orto delle Palme e le tombe di grandi cagliaritani, antichi e contemporanei. Mettetevi comodi, rallentate il passo e varcate la soglia: il viaggio comincia.
 
 ---
 
